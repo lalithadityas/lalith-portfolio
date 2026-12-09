@@ -1,6 +1,6 @@
 <div align="center">
 
-<h1><strong>LalithDev — Developer Portfolio</strong></h1>
+<h1><strong>Lalith Aditya — Developer Portfolio</strong></h1>
 
 <p>
   <strong>A Cinematic, High-Performance Developer Portfolio</strong><br/>
@@ -18,11 +18,11 @@
 
 <p>
   <a href="https://meetlalith.vercel.app" target="_blank"><strong>🌐 Live Demo</strong></a> ·
-  <a href="https://github.com/lalithadityas/lalith-portfolio" target="_blank">⚙️ GitHub Repo</a>
+  <a href="https://github.com/lalithadityas/lalith-portfolio" target="_blank">📦 GitHub Repository</a>
 </p>
 
 <p>
-  ⭐ <strong>If you find this project useful, please consider giving it a star!</strong>
+  ⭐ <strong>If you find this project useful or inspiring, please consider starring the repository!</strong>
 </p>
 
 </div>
@@ -32,59 +32,118 @@
 ## 📑 Table of Contents
 
 1. [Project Overview](#-project-overview)
-2. [Tech Stack](#-tech-stack)
-3. [Architecture & Working Flow](#-architecture--working-flow)
-4. [Project Structure](#-project-structure)
-5. [Core Features](#-core-features)
-6. [Supabase Integration](#-supabase-integration)
-7. [Local Setup Guide](#-local-setup-guide)
-8. [Environment Variables Reference](#-environment-variables-reference)
-9. [Available Scripts](#-available-scripts)
-10. [Author & Credits](#-author--credits)
+2. [Core Features](#-core-features)
+3. [Featured Projects Showcase](#-featured-projects-showcase)
+4. [Tech Stack](#-tech-stack)
+5. [Architecture & Working Flow](#-architecture--working-flow)
+6. [Project Structure](#-project-structure)
+7. [Supabase Integration](#-supabase-integration)
+8. [Local Setup Guide](#-local-setup-guide)
+9. [Environment Variables Reference](#-environment-variables-reference)
+10. [Available Scripts](#-available-scripts)
+11. [Author & Credits](#-author--credits)
+12. [License](#-license)
 
 ---
 
 ## 🎯 Project Overview
 
-This repository contains the source code for my personal developer portfolio. It is designed to be a highly interactive, visually striking, and performant web application. The design language focuses on a deep, cinematic "midnight" theme with immersive radial gradients, custom cursors, and physics-based animations.
+This repository contains the complete source code for my personal developer portfolio. Built with modern React architecture, it combines high-performance web engineering with cinematic storytelling. The aesthetic centers around an immersive "midnight" atmospheric scene world, fluid scroll physics, spatial glassmorphism, and real-time backend integrations.
 
 ### ✨ Highlights
 
-- **Cinematic Scene World**: The Hero and About sections share a continuous background environment with heavily blurred indigo and midnight key lights.
-- **Custom Cursor**: Replaces the default browser cursor with a custom React-driven animated cursor.
-- **Scroll Animations**: Dynamic reveal animations across all sections as the user scrolls.
-- **Backend as a Service (BaaS)**: Integrates with Supabase to handle contact forms or testimonials dynamically.
+- **Authentic Google Search Intro**: An interactive Google search simulation featuring realistic typing delays, search history, autocomplete suggestions, an AI Overview with bilingual toggles (English & Telugu), audio speech synthesis, and organic result cards that seamlessly launch the portfolio.
+- **Cinematic Scene World**: The Hero and About sections share a continuous atmospheric environment powered by multi-layered, heavily blurred radial lighting and scroll-driven focal depth.
+- **Data-Driven Architecture**: Cleanly separated modular domain files under `src/data/` serve as the single source of truth for personal identity, projects, skills, education, and resume assets.
+- **Interactive Resume Suite**: In-browser edge-to-edge PDF preview with fullscreen controls, zoom toggling, and instant download, backed by a single canonical resume PDF source.
+- **Dynamic Education Timeline**: Chronological academic milestones rendered along an illuminated central axis with an alternating left/right layout engine that automatically adapts to any number of records.
+- **Horizontal Skills Slider**: A touch- and scroll-responsive horizontal deck across 7 core technical categories, featuring category-specific icon lighting and theme glow accents.
+- **Physics-Driven Projects Deck**: Sticky card-stacking architecture with calibrated dwell buffers, responsive 16:9 aspect-video screenshot containers, and top-aligned previews so headers are never cropped.
+- **Real-Time Dynamic Testimonials**: Direct Supabase database integration with live PostgreSQL change listeners, star-rating review submission, and unified initials avatar generation via UI-Avatars.
+
+---
+
+## 🚀 Core Features
+
+### 1. Google Search Intro Sequence
+Before entering the portfolio, visitors experience an authentic desktop Google search interaction. The sequence models every micro-interaction:
+- Initial Google homepage with search bar focus and realistic developer search history.
+- Dynamic keystroke simulation with human typing cadences.
+- Authentic search suggestions with history chips and category icons.
+- A fully realized search results page complete with an expandable **AI Overview** (with English/Telugu translation and text-to-speech preview), LinkedIn/GitHub discovered entity cards, and a primary organic result that transitions directly into the Hero view on click.
+
+### 2. Atmospheric Scene World
+Unlike traditional websites with jarring hard section borders, the `Hero` and `About` sections share one continuous background canvas. Massive indigo and midnight radial key lights bleed smoothly across viewports, complemented by a scroll-linked vignette and subtle SVG noise texture.
+
+### 3. Centralized Data Layer
+The entire application follows a strict data-driven model:
+- `src/data/personal.js` owns all identity, contact links, brand names, and coding profile handles.
+- `src/data/projects.js` owns the 6 production projects, tech stack tags, live URLs, and screenshot imports.
+- `src/data/skills.js` groups technical competencies across 7 categories.
+- `src/data/education.js` defines chronological academic milestones.
+- `src/data/about.js` manages biographical copy and links directly to the active PDF resume asset.
+
+### 4. Responsive 16:9 Project Cards
+Project screenshots are rendered inside responsive `16 / 9` (`aspect-video`) containers with `object-fit: cover` and `object-position: top center`. This ensures navbar headers and top heroes in full-page screenshots are never clipped or stretched across mobile, tablet, and ultra-wide screens.
+
+---
+
+## 🏆 Featured Projects Showcase
+
+The portfolio showcases six full-stack, microservices, and client applications:
+
+| # | Project | Category | Key Technologies | Live Demo | Source Code |
+|---|---|---|---|---|---|
+| **01** | **CertifyMe** | Full Stack · Production | Java, React, Spring Boot, Hibernate, PostgreSQL, JWT, RBAC | [Live Link](https://certifymeonline.vercel.app/) | [GitHub](https://github.com/lalithadityas/certifyme-frontend) |
+| **02** | **BookNGo** | Microservices Architecture | Java, Spring Boot, Microservices, Netflix Eureka, OpenFeign, API Gateway | [Live Link](https://bookngolive.vercel.app/) | [GitHub](https://github.com/lalithadityas/bookngo) |
+| **03** | **SkillBridge** | SIH Hackathon Product | React, Java, Spring Boot, PostgreSQL, OpenAPI, Recommendation Algorithms | [Live Link](https://skillbridgeorg.vercel.app/) | [GitHub](https://github.com/lalithadityas/skillbridge) |
+| **04** | **ManageYourProject** | Academic Management | Node.js, ReactJS, PostgreSQL, REST APIs | [Live Link](https://manageyourproject.vercel.app) | [GitHub](https://github.com/lalithadityas/FEDF-P35-PROJECT-MANAGEMENT-PORTAL) |
+| **05** | **Lalith Aditya Portfolio** | Spatial UI · Portfolio | React 19, JavaScript, Framer Motion, Tailwind CSS 4, Vite 8 | [Live Link](https://meetlalith.vercel.app) | [GitHub](https://github.com/lalithadityas/lalith-portfolio) |
+| **06** | **BookMyCare** | Healthcare SaaS | Spring Boot, ReactJS, PostgreSQL, Modular Monolith, REST APIs | [Live Link](https://bookmycare.vercel.app) | [GitHub](https://github.com/lalithadityas/bookmycare) |
 
 ---
 
 ## 🛠 Tech Stack
 
-| Category | Technology | Purpose |
-|---|---|---|
-| **Core** | **React 19** | Component-based UI rendering |
-| **Bundler** | **Vite 8** | Lightning-fast development server and optimized build |
-| **Styling** | **Tailwind CSS v4** | Utility-first CSS framework for rapid UI development |
-| **Animations** | **Framer Motion** | Declarative physics-based animations and transitions |
-| **Icons** | **Lucide React & React Icons** | Lightweight, highly customizable SVG icon sets |
-| **Database/BaaS** | **Supabase** | Backend services for managing dynamic data (e.g., messages) |
+| Category | Technology | Version | Purpose |
+|---|---|---|---|
+| **Core Framework** | **React** | `^19.2.5` | Component-driven UI architecture and concurrent rendering |
+| **Build Tool** | **Vite** | `^8.0.10` | High-speed development server and optimized rollup bundling |
+| **Styling** | **Tailwind CSS** | `^4.2.4` | Modern CSS engine with `@tailwindcss/vite` integration |
+| **Animation Engine** | **Framer Motion** | `^12.38.0` | Physics-based scroll triggers, layout morphing, and gesture animations |
+| **Icons** | **React Icons & Lucide** | `^5.6.0` / `^1.14.0` | Feather, FontAwesome, and Lucide SVG icon libraries |
+| **Backend & Database** | **Supabase** | `^2.106.2` | Real-time PostgreSQL database for testimonials and user submissions |
+| **Avatar Generation** | **UI-Avatars API** | External | Dynamic deterministic initial avatars for testimonials |
 
 ---
 
 ## 🏛 Architecture & Working Flow
 
-The portfolio operates as a Single Page Application (SPA) structured modularly by UI sections. 
+The application runs as a modular Single Page Application (SPA):
 
-### 🔄 The Application Flow
+```mermaid
+flowchart TD
+    Boot([App Mount / main.jsx]) --> IntroGate{Intro Active?}
+    IntroGate -- Yes --> GoogleIntro[Google Search Simulation\n• Query Auto-Typing\n• Dynamic Autocomplete\n• AI Overview / Results]
+    GoogleIntro -- User Clicks Result / Finishes --> Unpin[Unlock Page Scroll\nSet introComplete = true]
+    IntroGate -- No --> SceneWorld[Mount Scene World\n• Navbar & CustomCursor\n• Continuous Radial Lighting]
+    Unpin --> SceneWorld
+    SceneWorld --> HeroSection[Hero Section\n• Fog emergence\n• Identity & Social Magnetic Links]
+    HeroSection --> AboutSection[About Section\n• Editorial Narrative\n• Interactive Resume Modal]
+    AboutSection --> EducationSection[Education Timeline\n• Dynamic Alternating Layout Engine\n• Glowing Axis & Milestones]
+    EducationSection --> SkillsSection[Skills Section\n• Horizontal Card Slider\n• Category UI Glow & Icons]
+    SkillsSection --> ProjectsSection[Projects Section\n• Sticky N-Card Stacking Physics\n• 16:9 Screenshot Aspect Grid]
+    ProjectsSection --> TestimonialsSection[Testimonials Section\n• Supabase Real-Time Subscriptions\n• Star Ratings & Review Modal]
+    TestimonialsSection --> ContactSection[Contact & Footer\n• Direct Email Copy with Feedback\n• Verified Social Profiles]
+```
 
-1. **App Boot (`main.jsx`)**: Renders the `<App />` component wrapped in standard React StrictMode.
-2. **Main Layout Load**:
-   - The `<Navbar />` and `<CustomCursor />` mount instantly.
-   - The global "Scene World" wrapper renders, applying cinematic gradients that span seamlessly across the `<Hero />` and `<About />` sections.
-3. **Scroll & Reveal**:
-   - As the user scrolls, subsequent sections mount and trigger their `framer-motion` enter animations: `<Education />`, `<Skills />`, `<Projects />`, `<Testimonials />`, and `<Contact />`.
-4. **Data Layer (`src/lib/supabase.js`)**:
-   - The Supabase client initializes using environment variables.
-   - Contact form submissions or dynamic content requests route directly to the Supabase Postgres backend.
+### Application Flow Details:
+1. **Interactive Intro Gate (`GoogleIntro`)**: At application boot, document scroll is locked (`overflow: hidden`). The user observes or interacts with an authentic Google Search simulation. Clicking the verified organic portfolio card triggers a smooth zoom-in transition and unlocks body scrolling.
+2. **Global Atmosphere (`SceneWorld`)**: `<Hero />` and `<About />` sit inside a shared backdrop with key lights that bleed between sections without hard background cuts.
+3. **Scroll-Driven Stacking & Sliders**: 
+   - `Skills.jsx` translates vertical page scroll into horizontal card translation.
+   - `Projects.jsx` utilizes Framer Motion `useScroll` with calibrated offsets to pin and stack cards with an exit dwell buffer.
+4. **Real-Time Data Sync**: `Testimonials.jsx` initializes Supabase real-time listeners (`postgres_changes`) so newly submitted reviews instantly reflect in the dual-marquee track without requiring a page refresh.
 
 ---
 
@@ -92,95 +151,86 @@ The portfolio operates as a Single Page Application (SPA) structured modularly b
 
 ```text
 lalith-portfolio/
-│
-├── .env                       # Supabase environment variables (Not committed)
-├── .gitignore                 # Git ignore rules
-├── eslint.config.js           # ESLint configuration for code quality
-├── index.html                 # HTML application shell
-├── package-lock.json          # Dependency lockfile
-├── package.json               # Project dependencies and npm scripts
-├── vite.config.js             # Vite bundler configuration
-│
-├── public/                    # Static public assets
-│
+├── .env                       # Supabase credentials (git-ignored)
+├── .gitignore                 # Standard git ignore definitions
+├── eslint.config.js           # ESLint configuration
+├── index.html                 # Application HTML shell with viewport & fonts
+├── package.json               # Dependencies and scripts
+├── vite.config.js             # Vite 8 build configuration
+├── public/                    # Static favicon and public assets
 └── src/
-    ├── App.jsx                # Main layout and section orchestration
-    ├── index.css              # Global styles and Tailwind v4 CSS
-    ├── main.jsx               # React DOM mounting point
+    ├── App.jsx                # Main layout orchestrator (Intro, Scene, Sections)
+    ├── main.jsx               # React 19 root mounting
+    ├── index.css              # Global styling & Tailwind v4 theme configuration
     │
-    ├── assets/                # Local images, SVGs, and brand assets
+    ├── assets/                # Local media assets
+    │   ├── images/
+    │   │   ├── GoogleIntro/   # Lens and cursor graphics
+    │   │   ├── Hero/          # High-resolution hero portrait
+    │   │   └── Project/       # 16:9 screenshot assets across 6 project directories
+    │   │       ├── BookMyCare/
+    │   │       ├── BookNGo/
+    │   │       ├── CertifyMe/
+    │   │       ├── ManageYourProject/
+    │   │       ├── Portfolio/
+    │   │       └── SkillBridge/
+    │   └── resume/            # Active single-source PDF resume
     │
     ├── components/
-    │   ├── common/            # Reusable UI components
-    │   │   ├── AnimatedText.jsx
-    │   │   ├── Button.jsx
-    │   │   ├── Card3D.jsx
-    │   │   ├── ContactButton.jsx
-    │   │   ├── Container.jsx
-    │   │   ├── FadeIn.jsx
-    │   │   ├── IosEmoji.jsx
-    │   │   ├── Magnetic.jsx
-    │   │   └── SectionTitle.jsx
-    │   ├── layout/            # Layout structure elements
-    │   │   ├── CustomCursor.jsx
-    │   │   ├── Footer.jsx
-    │   │   ├── HeroTransition.jsx
-    │   │   ├── Navbar.jsx
-    │   │   └── ScrollToTop.jsx
-    │   ├── sections/          # Core portfolio page sections
-    │   │   ├── About.jsx
-    │   │   ├── Achievements.jsx
-    │   │   ├── Certifications.jsx
-    │   │   ├── Contact.jsx
-    │   │   ├── Education.jsx
-    │   │   ├── ExtraActivities.jsx
-    │   │   ├── Footer.jsx
-    │   │   ├── Hero.jsx
-    │   │   ├── Projects.jsx
-    │   │   ├── Skills.jsx
-    │   │   └── Testimonials.jsx
+    │   ├── common/            # Reusable UI primitives
+    │   │   ├── AnimatedText.jsx  # Letter-by-letter / word reveal animations
+    │   │   ├── Card3D.jsx        # 3D tilt perspective card container
+    │   │   ├── ContactButton.jsx # Primary call-to-action button
+    │   │   ├── FadeIn.jsx        # Viewport intersection enter wrapper
+    │   │   ├── IosEmoji.jsx      # Apple-style emoji renderer
+    │   │   └── Magnetic.jsx      # Physics magnetic hover attraction
     │   │
-    │   └── GoogleIntro/       # [In Development] Experimental intro sequence
+    │   ├── layout/            # Layout components
+    │   │   ├── CustomCursor.jsx  # Interactive cursor with pointer scaling
+    │   │   └── Navbar.jsx        # Responsive navigation bar with scroll-spy
+    │   │
+    │   ├── sections/          # Core portfolio page sections
+    │   │   ├── About.jsx         # Bio narrative & full-featured resume modal
+    │   │   ├── Contact.jsx       # Direct contact CTA & social links
+    │   │   ├── Education.jsx     # Dynamic alternating academic timeline
+    │   │   ├── Footer.jsx        # Identity copyright and brand signature
+    │   │   ├── Hero.jsx          # Cinematic hero with editorial typography
+    │   │   ├── Projects.jsx      # 6-card sticky stacking layout
+    │   │   ├── Skills.jsx        # Horizontal scroll-driven skill slider
+    │   │   └── Testimonials.jsx  # Dual-track marquee with review submission modal
+    │   │
+    │   └── GoogleIntro/       # Authentic Google Search Intro experience
+    │       ├── GoogleIntro.jsx       # Orchestrator handling stages & transitions
+    │       ├── SearchHomePage.jsx    # Google home view with search input
+    │       ├── SearchResults.jsx     # AI Overview & organic result cards
+    │       ├── SearchSuggestions.jsx # Autocomplete drop-down drawer
+    │       ├── AnimatedCursor.jsx    # Simulated OS cursor automation
+    │       ├── animations.js         # Staggered motion variants
+    │       └── constants.js          # Search constants and data bindings
     │
-    ├── constants/
-    │   └── data.js            # Hardcoded static content (Skills, Projects, etc.)
-    │
-    ├── data/                  # Extended portfolio data
-    │   └── portfolio.jsx
-    │
-    ├── hooks/                 # Custom React hooks (e.g., useScroll, useWindowSize)
+    ├── data/                  # Canonical portfolio domain data layer
+    │   ├── about.js           # Bio narrative & resume asset reference
+    │   ├── certifications.js  # Industry certification records
+    │   ├── education.js       # Chronological academic milestones
+    │   ├── experience.js      # Professional experience records
+    │   ├── personal.js        # Personal identity, email, social & coding handles
+    │   ├── projects.js        # 6 production projects with screenshots & links
+    │   └── skills.js          # Categorized technical competencies
     │
     ├── lib/
     │   └── supabase.js        # Supabase client initialization
     │
-    ├── styles/                # Additional module-specific styles
-    │
-    └── utils/                 # Helper functions and utilities
+    └── styles/
+        └── editorial.css      # Custom typography and glassmorphism definitions
 ```
-
----
-
-## 🚀 Core Features
-
-### 1. Cinematic Environment Lighting
-Instead of hard borders between sections, the `Hero` and `About` components share a single, massive background wrapper. This wrapper uses massive, heavily blurred radial gradients to simulate 3D atmospheric lighting, creating a highly immersive experience.
-
-### 2. Custom Cursor Tracking
-Replaces the standard pointer with a custom `<CustomCursor />` element built in React and Framer Motion, which reacts smoothly to links, buttons, and user interaction states.
-
-### 3. Smooth Physics Animations
-Every section uses Framer Motion's `useInView` or `motion.div` attributes to orchestrate entry animations. Elements slide up, fade in, and scale elegantly based on the user's scroll position.
-
-### 🚧 Future Enhancements
-- **Google Search Intro Sequence**: Currently in development within the `GoogleIntro` directory, this upcoming feature simulates a user searching for my name on Google, seeing the results, and "clicking" into the portfolio before the main Hero renders.
 
 ---
 
 ## 🗄️ Supabase Integration
 
-This project uses **Supabase** for backend operations. 
+The application connects to **Supabase** (PostgreSQL) for managing real-time testimonials.
 
-**Client Initialization (`src/lib/supabase.js`):**
+### 1. Client Setup (`src/lib/supabase.js`)
 ```javascript
 import { createClient } from '@supabase/supabase-js';
 
@@ -190,11 +240,32 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 ```
 
+### 2. Database Schema (`testimonials` Table)
+```sql
+create table testimonials (
+  id uuid default gen_random_uuid() primary key,
+  name text not null,
+  role text not null,
+  rating integer check (rating >= 1 and rating <= 5),
+  message text not null,
+  image text,
+  approved boolean default true,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+```
+
+### 3. Real-Time Subscription
+Whenever a review is submitted via the modal in `Testimonials.jsx`, a dynamic avatar URL (`https://ui-avatars.com/api/?name=...&background=random&size=256`) is stored alongside the feedback. Supabase broadcast events instantly trigger a state update across all connected clients.
+
 ---
 
 ## ⚙️ Local Setup Guide
 
-Follow these steps to run the portfolio locally.
+Follow these steps to run the portfolio locally on your machine:
+
+### Prerequisites
+- **Node.js** (v18.x or higher recommended)
+- **npm** or **pnpm**
 
 ### Step 1: Clone the Repository
 ```bash
@@ -208,17 +279,17 @@ npm install
 ```
 
 ### Step 3: Configure Environment Variables
-Create a `.env` file in the root directory and add your Supabase credentials:
+Create a `.env` file in the project root directory and add your Supabase credentials:
 ```env
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_SUPABASE_URL=https://your-supabase-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 ```
 
-### Step 4: Start the Development Server
+### Step 4: Run Development Server
 ```bash
 npm run dev
 ```
-Visit `http://localhost:5173` in your browser.
+Open your browser and navigate to `http://localhost:5173`.
 
 ---
 
@@ -226,8 +297,8 @@ Visit `http://localhost:5173` in your browser.
 
 | Variable | Required | Description |
 |---|---|---|
-| `VITE_SUPABASE_URL` | ✅ Yes | Your Supabase Project URL |
-| `VITE_SUPABASE_ANON_KEY` | ✅ Yes | Your Supabase Publishable API Key |
+| `VITE_SUPABASE_URL` | ✅ Yes | Your Supabase Project REST API URL |
+| `VITE_SUPABASE_ANON_KEY` | ✅ Yes | Your Supabase Publishable (Anon) API Key |
 
 ---
 
@@ -235,10 +306,10 @@ Visit `http://localhost:5173` in your browser.
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Starts the Vite development server with Hot Module Replacement |
-| `npm run build` | Builds the app for production to the `dist` folder |
-| `npm run preview` | Locally previews the production build |
-| `npm run lint` | Runs ESLint to catch errors and enforce code style |
+| `npm run dev` | Launches the local Vite development server with Hot Module Replacement |
+| `npm run build` | Compiles and optimizes assets into the production-ready `dist/` directory |
+| `npm run preview` | Serves the local production build to verify bundles before deployment |
+| `npm run lint` | Runs ESLint to check for code quality and syntax standards |
 
 ---
 
@@ -248,16 +319,21 @@ Visit `http://localhost:5173` in your browser.
 
 | | |
 |:---:|:---|
-| <img src="https://avatars.githubusercontent.com/lalithadityas" width="80" style="border-radius:50%"/> | **Lalith Aditya S** *(LalithDev)*<br/>Full-Stack Developer · Designer · Builder<br/>📍 India |
+| <img src="https://avatars.githubusercontent.com/lalithadityas" width="85" style="border-radius:50%"/> | **Lalith Aditya Singuparapu** *(LalithDev)*<br/>Full-Stack Developer · Systems Engineer · Designer<br/>📍 Andhra Pradesh, India |
 
 </div>
 
+<br/>
+
 | Platform | Link |
 |---|---|
-| 🌐 **Portfolio** | [meetlalith.vercel.app](https://meetlalith.vercel.app) |
+| 🌐 **Live Portfolio** | [meetlalith.vercel.app](https://meetlalith.vercel.app) |
 | 💼 **LinkedIn** | [linkedin.com/in/lalith-aditya-singuparapu](https://www.linkedin.com/in/lalith-aditya-singuparapu) |
 | 🐙 **GitHub** | [github.com/lalithadityas](https://github.com/lalithadityas) |
 | 📧 **Email** | [lalithadityasinguparapu@gmail.com](mailto:lalithadityasinguparapu@gmail.com) |
+| 💻 **LeetCode** | [leetcode.com/lalithadityas](https://leetcode.com/lalithadityas) |
+| ⚡ **HackerRank** | [hackerrank.com/lalithadityas](https://hackerrank.com/lalithadityas) |
+| 🎯 **CodeChef** | [codechef.com/users/lalithadityas](https://codechef.com/users/lalithadityas) |
 
 ---
 
@@ -265,10 +341,10 @@ Visit `http://localhost:5173` in your browser.
 
 This project is licensed under the **MIT License**.
 
-```
+```text
 MIT License
 
-Copyright (c) 2026 Lalith Aditya S (LalithDev)
+Copyright (c) 2026 Lalith Aditya Singuparapu (LalithDev)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -292,10 +368,10 @@ SOFTWARE.
 ---
 
 <div align="center">
-  <p>Built with ❤️ by <a href="https://meetlalith.vercel.app" target="_blank"><strong>Lalith Aditya S</strong></a></p>
+  <p>Crafted with precision &amp; care by <a href="https://meetlalith.vercel.app" target="_blank"><strong>Lalith Aditya</strong></a></p>
   <p>
-    <a href="https://github.com/lalithadityas/lalith-portfolio" target="_blank">📦 GitHub Repository</a> ·
+    <a href="https://github.com/lalithadityas/lalith-portfolio" target="_blank">📦 GitHub Repo</a> ·
     <a href="https://www.linkedin.com/in/lalith-aditya-singuparapu" target="_blank">💼 LinkedIn</a> ·
-    <a href="https://meetlalith.vercel.app" target="_blank">🌐 Portfolio</a>
+    <a href="https://meetlalith.vercel.app" target="_blank">🌐 Live Portfolio</a>
   </p>
 </div>
