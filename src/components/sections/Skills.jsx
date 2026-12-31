@@ -1,31 +1,141 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { skillsData } from '../../data/skills';
 import { useRef, useState, useEffect } from 'react';
+import { FiCode } from 'react-icons/fi';
 import {
-  FiCode,
-  FiDatabase,
-  FiLayout,
-  FiCloud,
-  FiGitBranch,
-  FiZap,
-  FiBook,
-  FiUsers,
-  FiServer,
-} from 'react-icons/fi';
+  SiPython,
+  SiC,
+  SiJavascript,
+  SiSpringboot,
+  SiSpring,
+  SiJsonwebtokens,
+  SiNodedotjs,
+  SiReact,
+  SiHtml5,
+  SiCss,
+  SiTailwindcss,
+  SiMysql,
+  SiPostgresql,
+  SiDocker,
+  SiGithubactions,
+  SiGit,
+  SiGithub,
+  SiPostman,
+  SiEclipseide,
+} from 'react-icons/si';
+import {
+  FaJava,
+  FaAws,
+  FaDatabase,
+  FaBoxes,
+  FaSitemap,
+  FaTable,
+  FaKey,
+  FaLock,
+  FaSyncAlt,
+  FaCompass,
+  FaLayerGroup,
+  FaMicrochip,
+  FaLightbulb,
+  FaBrain,
+  FaUsers,
+  FaCrown,
+  FaCode,
+  FaServer,
+  FaLaptopCode,
+  FaCloud,
+  FaTools,
+  FaBolt,
+} from 'react-icons/fa';
+import { VscVscode } from 'react-icons/vsc';
+import { TbApi, TbSql, TbBinaryTree } from 'react-icons/tb';
+
+const SKILL_ICONS = {
+  // Programming Languages
+  'java': { icon: FaJava, color: '#EA580C' },
+  'python': { icon: SiPython, color: '#3776AB' },
+  'c': { icon: SiC, color: '#00599C' },
+  'javascript': { icon: SiJavascript, color: '#CA8A04' },
+  'sql': { icon: TbSql, color: '#0284C7' },
+
+  // Backend Development
+  'spring boot': { icon: SiSpringboot, color: '#6DB33F' },
+  'rest apis': { icon: TbApi, color: '#4F46E5' },
+  'spring mvc': { icon: SiSpring, color: '#6DB33F' },
+  'jwt auth': { icon: SiJsonwebtokens, color: '#C026D3' },
+  'jwt authentication': { icon: SiJsonwebtokens, color: '#C026D3' },
+  'node.js': { icon: SiNodedotjs, color: '#339933' },
+  'microservices': { icon: FaBoxes, color: '#6366F1' },
+
+  // Frontend Development
+  'react': { icon: SiReact, color: '#087EA4' },
+  'reactjs': { icon: SiReact, color: '#087EA4' },
+  'html': { icon: SiHtml5, color: '#E34F26' },
+  'css': { icon: SiCss, color: '#1572B6' },
+  'tailwind css': { icon: SiTailwindcss, color: '#06B6D4' },
+
+  // Databases
+  'mysql': { icon: SiMysql, color: '#4479A1' },
+  'postgresql': { icon: SiPostgresql, color: '#4169E1' },
+  'schema design': { icon: FaSitemap, color: '#0891B2' },
+  'normalization': { icon: FaTable, color: '#0D9488' },
+  'indexing': { icon: FaKey, color: '#0284C7' },
+  'transactions': { icon: FaLock, color: '#0EA5E9' },
+  'transaction management': { icon: FaLock, color: '#0EA5E9' },
+
+  // Cloud & DevOps
+  'aws (ec2, s3 basics)': { icon: FaAws, color: '#D97706' },
+  'docker': { icon: SiDocker, color: '#2496ED' },
+  'ci/cd fundamentals': { icon: SiGithubactions, color: '#2563EB' },
+  'scrum': { icon: FaSyncAlt, color: '#7C3AED' },
+  'agile methodology': { icon: FaCompass, color: '#8B5CF6' },
+
+  // Developer Tools
+  'git': { icon: SiGit, color: '#F05032' },
+  'github': { icon: SiGithub, color: '#181717' },
+  'vs code': { icon: VscVscode, color: '#007ACC' },
+  'postman': { icon: SiPostman, color: '#FF6C37' },
+  'eclipse': { icon: SiEclipseide, color: '#2C2255' },
+
+  // Core Concepts
+  'data structures': { icon: TbBinaryTree, color: '#EA580C' },
+  'oops': { icon: FaLayerGroup, color: '#D97706' },
+  'database management systems': { icon: FaDatabase, color: '#0284C7' },
+  'operating systems': { icon: FaMicrochip, color: '#475569' },
+
+  // Soft Skills
+  'problem solving': { icon: FaLightbulb, color: '#CA8A04' },
+  'analytical thinking': { icon: FaBrain, color: '#0284C7' },
+  'teamwork': { icon: FaUsers, color: '#0D9488' },
+  'leadership': { icon: FaCrown, color: '#D97706' },
+};
+
+function getSkillIcon(skillName, fallbackColor) {
+  const key = String(skillName).trim().toLowerCase();
+  if (SKILL_ICONS[key]) return SKILL_ICONS[key];
+  if (key.includes('aws')) return SKILL_ICONS['aws (ec2, s3 basics)'];
+  if (key.includes('react')) return SKILL_ICONS.react;
+  if (key.includes('spring')) return SKILL_ICONS['spring boot'];
+  if (key.includes('postgres')) return SKILL_ICONS.postgresql;
+  if (key.includes('mysql')) return SKILL_ICONS.mysql;
+  if (key.includes('docker')) return SKILL_ICONS.docker;
+  if (key.includes('git')) return SKILL_ICONS.git;
+  return { icon: FiCode, color: fallbackColor };
+}
 
 const CATEGORY_UI = {
-  'Programming Languages': { icon: <FiCode className="w-4 h-4" />, accent: '#60a5fa' },
-  'Backend Development': { icon: <FiServer className="w-4 h-4" />, accent: '#818cf8' },
-  'Frontend Development': { icon: <FiLayout className="w-4 h-4" />, accent: '#f472b6' },
-  'Databases': { icon: <FiDatabase className="w-4 h-4" />, accent: '#22d3ee' },
-  'Cloud & DevOps': { icon: <FiCloud className="w-4 h-4" />, accent: '#a78bfa' },
-  'Developer Tools': { icon: <FiGitBranch className="w-4 h-4" />, accent: '#34d399' },
-  'Core Concepts': { icon: <FiBook className="w-4 h-4" />, accent: '#fb923c' },
-  'Soft Skills': { icon: <FiUsers className="w-4 h-4" />, accent: '#38bdf8' },
+  'Programming Languages': { icon: <FaCode className="w-5 h-5" />, accent: '#2563EB' },
+  'Backend Development': { icon: <FaServer className="w-5 h-5" />, accent: '#4F46E5' },
+  'Frontend Development': { icon: <FaLaptopCode className="w-5 h-5" />, accent: '#DB2777' },
+  'Databases': { icon: <FaDatabase className="w-5 h-5" />, accent: '#0891B2' },
+  'Cloud & DevOps': { icon: <FaCloud className="w-5 h-5" />, accent: '#7C3AED' },
+  'Developer Tools': { icon: <FaTools className="w-[18px] h-[18px]" />, accent: '#059669' },
+  'Core Concepts': { icon: <FaBrain className="w-5 h-5" />, accent: '#EA580C' },
+  'Soft Skills': { icon: <FaUsers className="w-5 h-5" />, accent: '#0284C7' },
   // Backward compatibility aliases
-  'Web Development': { icon: <FiLayout className="w-4 h-4" />, accent: '#818cf8' },
-  'Cloud Technologies': { icon: <FiCloud className="w-4 h-4" />, accent: '#a78bfa' },
-  'Development Practices': { icon: <FiZap className="w-4 h-4" />, accent: '#f472b6' },
+  'Web Development': { icon: <FaLaptopCode className="w-5 h-5" />, accent: '#4F46E5' },
+  'Cloud Technologies': { icon: <FaCloud className="w-5 h-5" />, accent: '#7C3AED' },
+  'Development Practices': { icon: <FaBolt className="w-5 h-5" />, accent: '#DB2777' },
 };
 
 const EXPO = [0.16, 1, 0.3, 1];
@@ -47,7 +157,7 @@ function SkillCard({ cat, idx, scrollYProgress, scrollRange }) {
   useEffect(() => {
     const calculateCenter = () => {
       const width = window.innerWidth;
-      let cardWidth = 340;
+      let cardWidth = 350;
       let gap = 28;
       let paddingLeft = 80;
 
@@ -127,14 +237,14 @@ function SkillCard({ cat, idx, scrollYProgress, scrollRange }) {
           group
           relative
           rounded-[28px]
-          bg-white/70
+          bg-white/75
           p-6
           w-[280px]
           sm:w-[310px]
-          md:w-[340px]
-          h-[230px]
-          sm:h-[250px]
-          md:h-[270px]
+          md:w-[350px]
+          h-[255px]
+          sm:h-[275px]
+          md:h-[295px]
         "
         style={{
           border,
@@ -145,20 +255,20 @@ function SkillCard({ cat, idx, scrollYProgress, scrollRange }) {
       >
         <div className="relative z-10 flex flex-col h-full">
           {/* Card header */}
-          <div className="flex items-center gap-3 mb-5">
-            {/* Icon container */}
+          <div className="flex items-center gap-2.5 mb-5">
+            {/* Category icon */}
             <div
               className="
-                w-11
-                h-11
-                rounded-full
-                bg-black
-                text-white
                 flex
                 items-center
                 justify-center
                 shrink-0
+                transition-transform
+                duration-300
+                group-hover:scale-110
               "
+              style={{ color: accent }}
+              aria-hidden="true"
             >
               {icon}
             </div>
@@ -181,26 +291,43 @@ function SkillCard({ cat, idx, scrollYProgress, scrollRange }) {
             className="mb-5 h-px bg-black/5"
           />
 
-          {/* Skill pills */}
-          <div className="flex flex-wrap gap-1.5 overflow-y-auto pr-1">
-            {cat.items.map((skill) => (
-              <span
-                key={skill}
-                className="
-                  px-4
-                  py-2
-                  rounded-xl
-                  text-[0.82rem]
-                  font-medium
-                  border
-                  border-black/5
-                  bg-[#f3f4f6]
-                  text-[#4b5563]
-                "
-              >
-                {skill}
-              </span>
-            ))}
+          {/* Skill pills with tech icons */}
+          <div className="flex flex-wrap gap-2 overflow-y-auto pr-1">
+            {cat.items.map((skill) => {
+              const { icon: SkillIcon, color } = getSkillIcon(skill, accent);
+              return (
+                <span
+                  key={skill}
+                  className="
+                    inline-flex
+                    items-center
+                    gap-2
+                    px-3
+                    py-1.5
+                    rounded-xl
+                    text-[0.8rem]
+                    font-medium
+                    border
+                    border-black/[0.07]
+                    bg-white/90
+                    text-[#1f2937]
+                    shadow-[0_1px_2px_rgba(0,0,0,0.03)]
+                    hover:border-black/15
+                    hover:bg-white
+                    hover:-translate-y-0.5
+                    transition-all
+                    duration-200
+                  "
+                >
+                  <SkillIcon
+                    className="w-4 h-4 shrink-0"
+                    style={{ color }}
+                    aria-hidden="true"
+                  />
+                  <span>{skill}</span>
+                </span>
+              );
+            })}
           </div>
         </div>
       </motion.div>
@@ -273,7 +400,7 @@ export default function Skills() {
         <div className="w-full relative z-10">
           
           {/* Section header */}
-          <div className="flex flex-col items-center text-center px-6 md:px-12 lg:px-20 pt-8 md:pt-16 lg:pt-20">
+          <div className="flex flex-col items-center text-center px-6 md:px-12 lg:px-20 pt-8 md:pt-16 lg:pt-20 mb-10 md:mb-14 lg:mb-16">
             <motion.div
               initial={{
                 opacity: 0,
@@ -312,11 +439,6 @@ export default function Skills() {
                 SKILLS
               </h2>
             </motion.div>
-          </div>
-
-          {/* Top Divider Line */}
-          <div className="px-6 md:px-12 lg:px-20">
-            <div className="w-full h-px bg-black/5 mt-6 mb-6 md:mt-10 md:mb-10 lg:mt-14 lg:mb-14" />
           </div>
 
           {/* SKILL CARDS HORIZONTAL SLIDER */}

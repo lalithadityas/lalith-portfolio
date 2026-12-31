@@ -3,16 +3,11 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { FiGithub } from 'react-icons/fi';
 import { projectsData as PROJECTS } from '../../data/projects';
 
-function ProjectCard({ project, index, progress, range, targetScale, isLast, closeStart, closeFadeStart }) {
+function ProjectCard({ project, index, progress, range, targetScale, isLast }) {
   const container = useRef(null);
 
   // Stacking scale used while cards are scrolling normally
   const stackingScale = useTransform(progress, range, [1, targetScale]);
-
-  // Cinematic closing animations — thresholds derived dynamically from N so
-  // the animation fires exactly when the last stacking card enters frame.
-  const closeY = useTransform(progress, [closeStart, 1], [0, -180]);
-  const closeOpacity = useTransform(progress, [closeFadeStart, 1], [1, 0]);
 
   const hasLiveLink = Boolean(project.liveUrl && project.liveUrl !== '#' && project.liveUrl.trim() !== '');
 
@@ -21,13 +16,7 @@ function ProjectCard({ project, index, progress, range, targetScale, isLast, clo
       ref={container}
       className={`sticky top-24 md:top-32 w-full ${isLast ? 'h-auto pb-4 md:pb-6' : 'h-[85vh]'}`}
     >
-      <motion.div
-        style={{
-          y: closeY,
-          opacity: closeOpacity,
-        }}
-        className={isLast ? 'w-full' : 'h-full w-full'}
-      >
+      <div className={isLast ? 'w-full' : 'h-full w-full'}>
         <motion.article
           style={{
             scale: stackingScale,
@@ -249,7 +238,7 @@ function ProjectCard({ project, index, progress, range, targetScale, isLast, clo
             </div>
           </div>
         </motion.article>
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -262,6 +251,12 @@ export default function ProjectsSection() {
     offset: ["start start", "end end"],
   });
 
+  const N = PROJECTS.length;
+  const step = 1 / N;
+  const stackEnd = (N - 1) * step;
+  const closeStart = Math.min(stackEnd + step * 0.75, 1);
+  const closeFadeStart = Math.min(closeStart + step * 0.15, 1);
+
   const y = useTransform(
     sectionProgress,
     [0.92, 1],
@@ -273,6 +268,11 @@ export default function ProjectsSection() {
     [0.94, 1],
     [1, 0]
   );
+
+  // Applied to the whole stack wrapper so stacked cards fade out together as
+  // one solid composite layer instead of bleeding through each other.
+  const closeY = useTransform(sectionProgress, [closeStart, 1], [0, -180]);
+  const closeOpacity = useTransform(sectionProgress, [closeFadeStart, 1], [1, 0]);
 
   return (
     <section
@@ -339,26 +339,16 @@ export default function ProjectsSection() {
         </motion.div>
 
         {/* STACK */}
-        <div className="mx-auto max-w-7xl relative pb-4 md:pb-6">
+        <motion.div
+          style={{ y: closeY, opacity: closeOpacity }}
+          className="mx-auto max-w-7xl relative pb-4 md:pb-6"
+        >
           {PROJECTS.map((project, i) => {
-            const N = PROJECTS.length;
-            // step = fraction of scroll space each card occupies.
-            // With N=4 → step=0.25 (identical to original); with N=6 → step=0.1667.
-            const step = 1 / N;
-
             // Each card starts scaling exactly when it enters the visible stack.
             const rangeStart = i * step;
 
             // targetScale shrinks older cards slightly as newer ones stack on top.
             const targetScale = 1 - (N - i) * 0.05;
-
-            // Closing animation is decoupled from the final card's ENTRY point.
-            // stackEnd = when the last card starts entering the visible stack.
-            // closeStart = after the last card has settled (dwell = 0.75 * step).
-            // Both values are clamped to [0,1] to be safe for any N.
-            const stackEnd       = (N - 1) * step;                          // 0.833 for N=6
-            const closeStart     = Math.min(stackEnd + step * 0.75, 1);     // 0.958 for N=6
-            const closeFadeStart = Math.min(closeStart + step * 0.15, 1);   // 0.983 for N=6
 
             return (
               <ProjectCard
@@ -369,12 +359,10 @@ export default function ProjectsSection() {
                 range={[rangeStart, 1]}
                 targetScale={targetScale}
                 isLast={i === N - 1}
-                closeStart={closeStart}
-                closeFadeStart={closeFadeStart}
               />
             );
           })}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
