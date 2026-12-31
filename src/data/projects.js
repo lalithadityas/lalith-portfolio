@@ -23,9 +23,9 @@ import manage1 from '../assets/images/Project/ManageYourProject/mnpprojectimage1
 import manage2 from '../assets/images/Project/ManageYourProject/mnpprojectimage2.png';
 import manage3 from '../assets/images/Project/ManageYourProject/mnpprojectimage3.png';
 
-import portfolio1 from '../assets/images/Project/Portfolio/portfolioprojectimage1.png';
-import portfolio2 from '../assets/images/Project/Portfolio/portfolioprojectimage2.png';
-import portfolio3 from '../assets/images/Project/Portfolio/portfolioprojectimage3.png';
+import tejasBiryani1 from '../assets/images/Project/Tejas Biryani/tejasbiryaniprojectimage1.png';
+import tejasBiryani2 from '../assets/images/Project/Tejas Biryani/tejasbiryaniprojectimage2.png';
+import tejasBiryani3 from '../assets/images/Project/Tejas Biryani/tejasbiryaniprojectimage3.png';
 
 /**
  * projects.js — Canonical source of truth for all portfolio projects.
@@ -142,7 +142,7 @@ export const projectsData = [
     col1Image1: maintAI1,
     col1Image2: maintAI2,
     col2Image: maintAI3,
-    tags: ['Maintainance Intelligence'],
+    tags: ['Maintenance Intelligence'],
   },
   {
     number: '04',
@@ -183,18 +183,25 @@ export const projectsData = [
   },
   {
     number: '06',
-    category: 'Identity · Portfolio · Production',
-    name: 'Lalith Aditya',
+    category: 'Full Stack · Real-Time Restaurant · Production',
+    name: 'Tejas Biryani Zone',
     description:
-      'Designed a world-class, 3D interactive portfolio focusing on spatial UI and cinematic storytelling. Engineered with modern React architecture for extreme performance and luxury perception.',
-    techStack: ['React', 'JavaScript', 'Framer Motion', 'Tailwind CSS'],
-    liveUrl: 'https://meetlalith.vercel.app',
+      'Real-time full-stack restaurant application built for an existing restaurant in Bengaluru, featuring online ordering, live KOT, delivery GPS tracking, Razorpay payments, catering & table bookings, and a monthly Excel ledger.',
+    techStack: [
+      'Spring Boot 4',
+      'PostgreSQL',
+      'React 19',
+      'Vite',
+      'Razorpay',
+      'GPS Tracking',
+    ],
+    liveUrl: 'https://tejasbiryani.vercel.app/',
     githubUrl:
-      'https://github.com/lalithadityas/lalith-portfolio',
-    col1Image1: portfolio1,
-    col1Image2: portfolio2,
-    col2Image: portfolio3,
-    tags: ['Spatial UI', 'Design Systems'],
+      'https://github.com/lalithadityas/tejas-biryani-zone',
+    col1Image1: tejasBiryani1,
+    col1Image2: tejasBiryani2,
+    col2Image: tejasBiryani3,
+    tags: ['Real-Time Ordering', 'Live KOT'],
   },
   {
     number: '07',
