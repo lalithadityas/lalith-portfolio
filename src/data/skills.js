@@ -36,7 +36,7 @@ export const skillsData = {
     },
     {
       title: 'Backend Development',
-      items: ['Spring Boot', 'REST APIs', 'Spring MVC', 'JWT Authentication', 'Node.js', 'Microservices'],
+      items: ['Spring Boot', 'REST APIs', 'Spring MVC', 'Node.js', 'JWT Auth', 'Microservices'],
     },
     {
       title: 'Frontend Development',
@@ -44,7 +44,7 @@ export const skillsData = {
     },
     {
       title: 'Databases',
-      items: ['MySQL', 'PostgreSQL', 'Schema Design', 'Normalization', 'Indexing', 'Transaction Management'],
+      items: ['MySQL', 'PostgreSQL', 'Schema Design', 'Normalization', 'Indexing', 'Transactions'],
     },
     {
       title: 'Cloud & DevOps',
@@ -60,7 +60,7 @@ export const skillsData = {
     },
     {
       title: 'Soft Skills',
-      items: ['Problem Solving', 'Analytical Thinking', 'Teamwork', 'Leadership'],
+      items: ['Problem Solving', 'Leadership', 'Analytical Thinking', 'Teamwork'],
     },
   ],
 };

@@ -6,6 +6,10 @@ import bookNGo1 from '../assets/images/Project/BookNGo/bookngoprojectimage1.png'
 import bookNGo2 from '../assets/images/Project/BookNGo/bookngoprojectimage2.png';
 import bookNGo3 from '../assets/images/Project/BookNGo/bookngoprojectimage3.png';
 
+import maintAI1 from '../assets/images/Project/MaintAI/maintaiprojectimage1.png';
+import maintAI2 from '../assets/images/Project/MaintAI/maintaiprojectimage2.png';
+import maintAI3 from '../assets/images/Project/MaintAI/maintaiprojectimage3.png';
+
 import skillBridge1 from '../assets/images/Project/SkillBridge/skillbridgeprojectimage1.png';
 import skillBridge2 from '../assets/images/Project/SkillBridge/skillbridgeprojectimage2.png';
 import skillBridge3 from '../assets/images/Project/SkillBridge/skillbridgeprojectimage3.png';
@@ -119,6 +123,29 @@ export const projectsData = [
   },
   {
     number: '03',
+    category: 'Artificial Intelligence · Machine Learning',
+    name: 'MaintAI',
+    description:
+      'AI-powered manufacturing decision-support platform for spare-parts demand forecasting, equipment anomaly detection, predictive maintenance prioritization, and inventory intelligence.',
+    techStack: [
+      'Python',
+      'AI',
+      'Machine Learning',
+      'FastAPI',
+      'Random Forest',
+      'Anomaly Detection',
+      'Demand Forecasting',
+    ],
+    liveUrl: 'https://maintaiapp.vercel.app',
+    githubUrl:
+      'https://github.com/lalithadityas/maintai',
+    col1Image1: maintAI1,
+    col1Image2: maintAI2,
+    col2Image: maintAI3,
+    tags: ['Maintainance Intelligence'],
+  },
+  {
+    number: '04',
     category: 'SIH 2026 · Hackathon Product · Production',
     name: 'SkillBridge',
     description:
@@ -135,12 +162,12 @@ export const projectsData = [
     githubUrl:
       'https://github.com/lalithadityas/skillbridge',
     col1Image1: skillBridge1,
-    col1Image2: skillBridge2, 
+    col1Image2: skillBridge2,
     col2Image: skillBridge3,
     tags: ['SIH Hackathon', 'Skill Mapping'],
   },
   {
-    number: '04',
+    number: '05',
     category: 'Frontend Application · Live',
     name: 'ManageYourProject',
     description:
@@ -155,9 +182,9 @@ export const projectsData = [
     tags: ['System Design', 'Backend Architecture'],
   },
   {
-    number: '05',
-    category: 'Identity · Portfolio · Production', 
-    name: 'Lalith Aditya', 
+    number: '06',
+    category: 'Identity · Portfolio · Production',
+    name: 'Lalith Aditya',
     description:
       'Designed a world-class, 3D interactive portfolio focusing on spatial UI and cinematic storytelling. Engineered with modern React architecture for extreme performance and luxury perception.',
     techStack: ['React', 'JavaScript', 'Framer Motion', 'Tailwind CSS'],
@@ -170,7 +197,7 @@ export const projectsData = [
     tags: ['Spatial UI', 'Design Systems'],
   },
   {
-    number: '06',
+    number: '07',
     category: 'Full Stack · SaaS',
     name: 'BookMyCare',
     description:
