@@ -36,7 +36,7 @@ export const skillsData = {
     },
     {
       title: 'Backend Development',
-      items: ['Spring Boot', 'REST APIs', 'Spring MVC', 'JWT Authentication', 'Node.js', 'Microservices'],
+      items: ['Spring Boot', 'REST APIs', 'HTTPS', 'Node.js', 'JWT Auth', 'Microservices'],
     },
     {
       title: 'Frontend Development',
@@ -44,23 +44,19 @@ export const skillsData = {
     },
     {
       title: 'Databases',
-      items: ['MySQL', 'PostgreSQL', 'Schema Design', 'Normalization', 'Indexing', 'Transaction Management'],
+      items: ['MySQL', 'PostgreSQL', 'Schema Design', 'Normalization', 'Indexing', 'Transactions'],
     },
     {
-      title: 'Cloud & DevOps',
-      items: ['AWS (EC2, S3 Basics)', 'Docker', 'CI/CD Fundamentals', 'Scrum', 'Agile Methodology'],
+      title: 'AI & ML',
+      items: ['LLMs', 'RAG', 'LangChain', 'Hugging Face', 'FastAPI', 'Vector Databases',  'NLP'],
     },
     {
-      title: 'Developer Tools',
-      items: ['Git', 'GitHub', 'VS Code', 'Postman', 'Eclipse'],
+      title: 'Cloud & DevTools',
+      items: ['AWS (EC2, S3 Basics)', 'Docker', 'Git', 'GitHub', 'VS Code', 'Postman', 'Eclipse'],
     },
     {
-      title: 'Core Concepts',
+      title: 'Computer Science Fundamentals',
       items: ['Data Structures', 'OOPs', 'Database Management Systems', 'Operating Systems'],
-    },
-    {
-      title: 'Soft Skills',
-      items: ['Problem Solving', 'Analytical Thinking', 'Teamwork', 'Leadership'],
     },
   ],
 };
