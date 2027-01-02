@@ -1,381 +1,345 @@
-import { useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { FiGithub } from 'react-icons/fi';
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  FiGithub,
+  FiExternalLink,
+  FiX,
+  FiChevronLeft,
+  FiChevronRight,
+  FiMaximize2,
+} from 'react-icons/fi';
 import { projectsData as PROJECTS } from '../../data/projects';
 
-function ProjectCard({ project, index, progress, range, targetScale, isLast, closeStart, closeFadeStart }) {
-  const container = useRef(null);
+const EXPO = [0.16, 1, 0.3, 1];
+const TOP_ACCENTS = ['#A78BFA', '#38BDF8', '#FF6B6B', '#4ADE80', '#FF8A00', '#FF5D8F', '#2DD4BF'];
 
-  // Stacking scale used while cards are scrolling normally
-  const stackingScale = useTransform(progress, range, [1, targetScale]);
+function ProjectLightbox({ project, initialIndex = 0, onClose }) {
+  const images = project
+    ? [project.col1Image1, project.col1Image2, project.col2Image].filter(Boolean)
+    : [];
+  const [idx, setIdx] = useState(initialIndex);
 
-  // Cinematic closing animations — thresholds derived dynamically from N so
-  // the animation fires exactly when the last stacking card enters frame.
-  const closeY = useTransform(progress, [closeStart, 1], [0, -180]);
-  const closeOpacity = useTransform(progress, [closeFadeStart, 1], [1, 0]);
+  const handlePrev = useCallback(() => {
+    setIdx((prev) => (prev - 1 + images.length) % images.length);
+  }, [images.length]);
 
-  const hasLiveLink = Boolean(project.liveUrl && project.liveUrl !== '#' && project.liveUrl.trim() !== '');
+  const handleNext = useCallback(() => {
+    setIdx((prev) => (prev + 1) % images.length);
+  }, [images.length]);
 
-  return (
+  useEffect(() => {
+    if (!project) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') handlePrev();
+      if (e.key === 'ArrowRight') handleNext();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [project, onClose, handlePrev, handleNext]);
+
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      ref={container}
-      className={`sticky top-24 md:top-32 w-full ${isLast ? 'h-auto pb-4 md:pb-6' : 'h-[85vh]'}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${project.name} screenshots`}
+      className="fixed inset-0 z-[9999]"
     >
       <motion.div
-        style={{
-          y: closeY,
-          opacity: closeOpacity,
-        }}
-        className={isLast ? 'w-full' : 'h-full w-full'}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.18 }}
+        onClick={onClose}
+        className="fixed inset-0 z-[9998] bg-[#111111]/80 backdrop-blur-[2px]"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        onClick={onClose}
+        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
       >
-        <motion.article
-          style={{
-            scale: stackingScale,
-            top: `calc(-5vh + ${index * 25}px)`,
-          }}
-          className={`
-            relative
-            origin-top
-            mx-auto
-            w-full
-            flex
-            flex-col
-            gap-4
-            sm:gap-6
-            md:gap-8
-            rounded-[40px]
-            sm:rounded-[50px]
-            md:rounded-[60px]
-            border
-            border-white
-            bg-[#0C0C0C]
-            p-4
-            sm:p-6
-            md:p-8
-            ${isLast ? 'h-[75vh] sm:h-[78vh] md:h-[82vh]' : 'h-full'}
-          `}
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="relative w-full max-w-5xl rounded-[22px] border-[4px] border-[#111111] bg-[#FFF8E7] shadow-[10px_10px_0px_#111111] overflow-hidden flex flex-col max-h-[90dvh]"
         >
-          {/* TOP ROW */}
-          <div className="flex flex-col sm:flex-row items-start sm:justify-between gap-4 sm:gap-6">
-
-            <div className="flex flex-row items-start gap-3 sm:gap-6 md:gap-8 min-w-0 flex-1">
-
-              {/* NUMBER */}
-              <div
-                className="
-                  shrink-0
-                  font-display
-                  font-black
-                  text-[#D7E2EA]
-                  leading-none
-                  tracking-[-0.08em]
-                  select-none
-                "
-                style={{
-                  fontSize: 'clamp(2.4rem, 6vw, 4.5rem)',
-                }}
-              >
+          {/* Header */}
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 bg-[#FFD60A] border-b-[4px] border-[#111111] shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="px-2 py-0.5 rounded bg-[#111111] text-[#FFD60A] font-mono text-[10px] font-black">
                 {project.number}
-              </div>
-
-              {/* META */}
-              <div className="flex flex-col gap-1 min-w-0 flex-1 pt-0.5 sm:pt-1">
-
-                <span
-                  className="
-                    font-mono
-                    uppercase
-                    tracking-[0.2em]
-                    text-[#D7E2EA]/60
-                  "
-                  style={{
-                    fontSize: 'clamp(0.62rem, 0.9vw, 0.8rem)',
-                  }}
-                >
-                  {project.category}
-                </span>
-
-                {/* TITLE + TECH STACK ROW */}
-                <div className="flex flex-wrap sm:flex-nowrap items-baseline sm:items-center gap-x-2 sm:gap-x-2.5 gap-y-1 mt-0.5 min-w-0">
-                  <h3
-                    className="
-                      shrink-0
-                      font-display
-                      font-bold
-                      uppercase
-                      text-[#D7E2EA]
-                      leading-none
-                      tracking-tight
-                    "
-                    style={{
-                      fontSize: 'clamp(1.05rem, 1.8vw, 1.65rem)',
-                    }}
-                  >
-                    {project.name}
-                  </h3>
-
-                  <span className="text-[#D7E2EA]/30 hidden sm:inline select-none shrink-0">|</span>
-
-                  {/* TECH STACK */}
-                  <div className="flex items-center gap-x-1.5 sm:gap-x-2 flex-wrap sm:flex-nowrap min-w-0 overflow-x-auto no-scrollbar">
-                    {project.techStack.map((tech, i) => (
-                      <span
-                        key={tech}
-                        className="font-mono uppercase tracking-[0.06em] text-[#D7E2EA]/45 whitespace-nowrap shrink-0"
-                        style={{ fontSize: 'clamp(0.42rem, 0.52vw, 0.55rem)' }}
-                      >
-                        {tech}
-                        {i < project.techStack.length - 1 && (
-                          <span className="text-[#D7E2EA]/20 ml-1.5 sm:ml-2 select-none">·</span>
-                        )}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                {/* SMALL DESCRIPTION */}
-                <p
-                  className="
-                    font-body
-                    text-[#D7E2EA]/55
-                    leading-relaxed
-                    mt-1
-                    max-w-4xl
-                  "
-                  style={{ fontSize: 'clamp(0.72rem, 1vw, 0.85rem)' }}
-                >
-                  {project.description}
-                </p>
-
-              </div>
+              </span>
+              <h3 className="font-display uppercase text-lg sm:text-xl text-[#111111] truncate leading-none">
+                {project.name}
+              </h3>
             </div>
 
-            {/* BUTTONS */}
-            <div className="shrink-0 self-start sm:self-center flex flex-row items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
-              {project.githubUrl && (
-                <a
-                  href={project.githubUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="
-                    flex
-                    items-center
-                    justify-center
-                    w-11
-                    h-11
-                    rounded-full
-                    border
-                    border-white
-                    hover:bg-white/5
-                    text-white/70
-                    hover:text-white
-                    transition-all
-                    duration-300
-                  "
-                >
-                  <FiGithub className="w-4 h-4" />
-                </a>
-              )}
-
-              <a
-                href={hasLiveLink ? project.liveUrl : undefined}
-                target={hasLiveLink ? "_blank" : undefined}
-                rel="noreferrer"
-                onClick={(e) => {
-                  if (!hasLiveLink) e.preventDefault();
-                }}
-                className={`
-                  inline-flex
-                  items-center
-                  justify-center
-                  px-7
-                  sm:px-8
-                  py-3
-                  rounded-full
-                  border
-                  text-xs
-                  font-bold
-                  uppercase
-                  tracking-wider
-                  transition-all
-                  duration-300
-                  ${hasLiveLink
-                    ? 'border-white hover:bg-white/10 text-white'
-                    : 'border-white/20 text-white/30 cursor-not-allowed'
-                  }
-                `}
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="font-mono text-xs font-black text-[#111111]">
+                {idx + 1} / {images.length}
+              </span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close screenshots"
+                className="w-8 h-8 rounded-full bg-[#FF5D8F] border-[2.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
               >
-                LIVE PROJECT
-              </a>
+                <FiX className="w-4 h-4 stroke-[3]" />
+              </button>
             </div>
           </div>
 
-          {/* IMAGE GRID */}
-          <div
-            className="w-full aspect-video overflow-hidden rounded-[20px] sm:rounded-[28px] md:rounded-[36px] grid grid-cols-[1fr_2fr] gap-3 sm:gap-4 md:gap-5 flex-1 min-h-0"
-            style={{ aspectRatio: '16 / 9' }}
-          >
-            {/* LEFT COLUMN */}
-            <div className="flex flex-col gap-3 sm:gap-4 md:gap-5 h-full min-h-0">
-              {/* TOP IMAGE */}
-              <div className="overflow-hidden rounded-[14px] sm:rounded-[20px] md:rounded-[26px] flex-1 w-full relative">
-                <img
-                  src={project.col1Image1}
-                  alt={`${project.name} preview 1`}
-                  className="w-full h-full object-cover object-top"
-                  draggable={false}
-                />
-              </div>
+          {/* Image Stage */}
+          <div className="relative flex-1 min-h-0 bg-[#111111] flex items-center justify-center p-2 sm:p-4">
+            <img
+              src={images[idx]}
+              alt={`${project.name} screenshot ${idx + 1}`}
+              className="max-h-[68dvh] w-auto max-w-full object-contain rounded-lg border-2 border-white/15"
+              draggable={false}
+            />
 
-              {/* BOTTOM IMAGE */}
-              <div className="overflow-hidden rounded-[14px] sm:rounded-[20px] md:rounded-[26px] flex-1 w-full relative">
-                <img
-                  src={project.col1Image2}
-                  alt={`${project.name} preview 2`}
-                  className="w-full h-full object-cover object-top"
-                  draggable={false}
-                />
-              </div>
-            </div>
-
-            {/* RIGHT COLUMN */}
-            <div className="overflow-hidden rounded-[14px] sm:rounded-[20px] md:rounded-[26px] h-full w-full relative">
-              <img
-                src={project.col2Image}
-                alt={`${project.name} main preview`}
-                className="w-full h-full object-cover object-top"
-                draggable={false}
-              />
-            </div>
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous screenshot"
+                  className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FFD60A] border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer hover:bg-[#38BDF8] transition-colors"
+                >
+                  <FiChevronLeft className="w-5 h-5 stroke-[3]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next screenshot"
+                  className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FFD60A] border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer hover:bg-[#38BDF8] transition-colors"
+                >
+                  <FiChevronRight className="w-5 h-5 stroke-[3]" />
+                </button>
+              </>
+            )}
           </div>
-        </motion.article>
+
+          {/* Thumbnail Strip */}
+          {images.length > 1 && (
+            <div className="flex items-center justify-center gap-2.5 px-4 py-3 bg-[#FFF8E7] border-t-[3px] border-[#111111] shrink-0">
+              {images.map((src, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setIdx(i)}
+                  aria-label={`View screenshot ${i + 1}`}
+                  className={`w-16 h-10 sm:w-20 sm:h-12 rounded-md overflow-hidden border-[2.5px] cursor-pointer transition-all ${
+                    i === idx
+                      ? 'border-[#111111] shadow-[2px_2px_0px_#111111] scale-105'
+                      : 'border-[#111111]/35 opacity-65 hover:opacity-100'
+                  }`}
+                >
+                  <img src={src} alt="" className="w-full h-full object-cover object-top" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
+  );
+}
+
+function ProjectCard({ project, index, onOpenGallery }) {
+  const accent = TOP_ACCENTS[index % TOP_ACCENTS.length];
+  const hasLiveLink = Boolean(project.liveUrl && project.liveUrl !== '#' && project.liveUrl.trim() !== '');
+  const isLive = hasLiveLink;
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 26 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.25), ease: EXPO }}
+      className="group rounded-[22px] border-[3.5px] border-[#111111] bg-white shadow-[6px_6px_0px_#111111] overflow-hidden flex flex-col transition-all duration-150 hover:-translate-y-1.5 hover:shadow-[9px_9px_0px_#111111]"
+    >
+      {/* Top Colored Accent Ribbon Strip (matches reference) */}
+      <div
+        className="h-3 w-full border-b-[3px] border-[#111111] shrink-0"
+        style={{ backgroundColor: accent }}
+        aria-hidden="true"
+      />
+
+      <div className="p-5 sm:p-6 flex flex-col gap-4 flex-1">
+        {/* Title + Live Badge + Square Action Buttons */}
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0 space-y-2">
+            <h3 className="font-display uppercase text-2xl sm:text-[1.65rem] leading-[1.02] tracking-[0.01em] text-[#111111]">
+              {project.name}
+            </h3>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#FFF8E7] border-[2px] border-[#111111] font-mono text-[10px] font-black text-[#111111] leading-tight">
+                #{project.number}
+              </span>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#FF8FA3] border-[2px] border-[#111111] font-mono text-[10px] font-black uppercase tracking-[0.08em] text-[#111111] leading-tight">
+                {isLive ? 'Live Project' : 'In Progress'}
+              </span>
+            </div>
+          </div>
+
+          {/* Square Ink Action Buttons */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.name} GitHub repository`}
+                title="GitHub Repository"
+                className="w-9 h-9 rounded-lg bg-[#FFF8E7] border-[2.5px] border-[#111111] text-[#111111] flex items-center justify-center shadow-[2px_2px_0px_#111111] hover:bg-[#FFD60A] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
+              >
+                <FiGithub className="w-4 h-4 stroke-[2.5]" />
+              </a>
+            )}
+
+            <a
+              href={hasLiveLink ? project.liveUrl : undefined}
+              target={hasLiveLink ? '_blank' : undefined}
+              rel={hasLiveLink ? 'noreferrer' : undefined}
+              aria-disabled={!hasLiveLink}
+              tabIndex={hasLiveLink ? 0 : -1}
+              aria-label={`${project.name} live project`}
+              title={hasLiveLink ? 'Open Live Project' : 'Unavailable'}
+              onClick={(e) => {
+                if (!hasLiveLink) e.preventDefault();
+              }}
+              className={`w-9 h-9 rounded-lg border-[2.5px] border-[#111111] flex items-center justify-center transition-all ${
+                hasLiveLink
+                  ? 'bg-[#111111] text-white shadow-[2px_2px_0px_#FFD60A] hover:bg-[#38BDF8] hover:text-[#111111] hover:-translate-y-0.5 active:translate-x-[2px] active:translate-y-[2px] active:shadow-none'
+                  : 'bg-[#111111]/20 text-[#111111]/45 cursor-not-allowed'
+              }`}
+            >
+              <FiExternalLink className="w-4 h-4 stroke-[2.5]" />
+            </a>
+          </div>
+        </div>
+
+        {/* Crisp Screenshot Preview (click to inspect all 3 screens) */}
+        {(project.col1Image1 || project.col2Image) && (
+          <button
+            type="button"
+            onClick={() => onOpenGallery(project)}
+            aria-label={`View ${project.name} screenshots`}
+            className="group/img relative w-full aspect-[16/9] rounded-xl overflow-hidden border-[2.5px] border-[#111111] bg-[#FFF8E7] cursor-pointer block p-0"
+          >
+            <img
+              src={project.col1Image1 || project.col2Image}
+              alt={`${project.name} preview`}
+              className="w-full h-full object-cover object-top transition-transform duration-300 group-hover/img:scale-[1.03]"
+              loading="lazy"
+              draggable={false}
+            />
+            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#111111]/90 text-[#FFD60A] border border-white/25 font-mono text-[9px] font-black uppercase tracking-wider opacity-0 group-hover/img:opacity-100 transition-opacity">
+              <FiMaximize2 className="w-3 h-3" />
+              <span>Preview</span>
+            </span>
+          </button>
+        )}
+
+        {/* Tech Stack Pills */}
+        <div className="flex flex-wrap gap-1.5">
+          {project.techStack.slice(0, 6).map((tech) => (
+            <span
+              key={tech}
+              className="px-2.5 py-1 rounded-md border-[2px] border-[#111111] bg-white font-mono text-[10px] sm:text-[11px] font-bold text-[#111111] leading-none"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
+        {/* Hairline Ink Divider */}
+        <div className="border-t-[2px] border-[#111111]" />
+
+        {/* Project Description */}
+        <div className="space-y-2.5 flex-1 flex flex-col justify-between">
+          <p className="font-body font-medium text-xs sm:text-[13.5px] leading-relaxed text-[#111111]/90">
+            {project.description}
+          </p>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#111111]/60">
+              {project.category}
+            </span>
+          </div>
+        </div>
+      </div>
+    </motion.article>
   );
 }
 
 export default function ProjectsSection() {
-  const sectionRef = useRef(null);
-
-  const { scrollYProgress: sectionProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
-
-  const y = useTransform(
-    sectionProgress,
-    [0.92, 1],
-    [0, -180]
-  );
-
-  const opacity = useTransform(
-    sectionProgress,
-    [0.94, 1],
-    [1, 0]
-  );
+  const [galleryProject, setGalleryProject] = useState(null);
 
   return (
-    <section
-      id="projects"
-      ref={sectionRef}
-      className="
-        relative
-        z-20
-        w-full
-        -mt-[100vh]
-        bg-[#0C0C0C]
-        rounded-[40px]
-        sm:rounded-[50px]
-        md:rounded-[60px]
-        border
-        border-white/10
-      "
-    >
-      <div className="relative z-10 w-full px-4 sm:px-6 md:px-10 pt-24 md:pt-32 pb-12 md:pb-16">
-        {/* TITLE */}
-        <motion.div style={{ opacity, y }}>
-          <motion.h2
-            initial={{
-              opacity: 0,
-              y: 120,
-              scale: 0.85,
-              filter: 'blur(10px)',
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              filter: 'blur(0px)',
-            }}
-            viewport={{
-              once: true,
-              amount: 0.4,
-            }}
-            transition={{
-              duration: 0.8,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-            className="
-              text-center
-              font-display
-              font-black
-              tracking-[-0.08em]
-              leading-none
-              mb-16
-              sm:mb-20
-              md:mb-28
-              text-white
-              select-none
-            "
-            style={{
-              fontSize: 'clamp(3.5rem, 9vw, 6.8rem)',
-            }}
+    <>
+      <AnimatePresence>
+        {galleryProject && (
+          <ProjectLightbox
+            key={galleryProject.number}
+            project={galleryProject}
+            onClose={() => setGalleryProject(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      <section
+        id="projects"
+        className="relative z-20 w-full comic-halftone-yellow border-b-[4px] border-[#111111] px-5 sm:px-8 md:px-10 py-20 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl">
+          {/* Header */}
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: EXPO }}
+            className="flex flex-col items-center text-center mb-12 sm:mb-14"
           >
-            My{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e0e0e0] to-[#808080]">
-              Projects
+            <span className="inline-block mb-3 px-3.5 py-1 rounded-full bg-[#38BDF8] border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] font-mono text-[11px] font-black uppercase tracking-[0.2em] text-[#111111]">
+              WHAT I'VE BUILT
             </span>
-          </motion.h2>
-        </motion.div>
+            <h2
+              className="comic-stroke-title uppercase select-none"
+              style={{ fontSize: 'clamp(4rem, 11vw, 8.6rem)' }}
+            >
+              PROJECTS
+            </h2>
+          </motion.div>
 
-        {/* STACK */}
-        <div className="mx-auto max-w-7xl relative pb-4 md:pb-6">
-          {PROJECTS.map((project, i) => {
-            const N = PROJECTS.length;
-            // step = fraction of scroll space each card occupies.
-            // With N=4 → step=0.25 (identical to original); with N=6 → step=0.1667.
-            const step = 1 / N;
-
-            // Each card starts scaling exactly when it enters the visible stack.
-            const rangeStart = i * step;
-
-            // targetScale shrinks older cards slightly as newer ones stack on top.
-            const targetScale = 1 - (N - i) * 0.05;
-
-            // Closing animation is decoupled from the final card's ENTRY point.
-            // stackEnd = when the last card starts entering the visible stack.
-            // closeStart = after the last card has settled (dwell = 0.75 * step).
-            // Both values are clamped to [0,1] to be safe for any N.
-            const stackEnd       = (N - 1) * step;                          // 0.833 for N=6
-            const closeStart     = Math.min(stackEnd + step * 0.75, 1);     // 0.958 for N=6
-            const closeFadeStart = Math.min(closeStart + step * 0.15, 1);   // 0.983 for N=6
-
-            return (
+          {/* Neo-Brutalist 3-Column Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+            {PROJECTS.map((project, i) => (
               <ProjectCard
                 key={project.number}
                 project={project}
                 index={i}
-                progress={sectionProgress}
-                range={[rangeStart, 1]}
-                targetScale={targetScale}
-                isLast={i === N - 1}
-                closeStart={closeStart}
-                closeFadeStart={closeFadeStart}
+                onOpenGallery={setGalleryProject}
               />
-            );
-          })}
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
