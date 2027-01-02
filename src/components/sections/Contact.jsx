@@ -1,162 +1,93 @@
 import { motion } from 'framer-motion';
 import { personalData } from '../../data/personal';
-import { FiCopy, FiArrowUpRight, FiCheck, FiMail, FiMapPin } from 'react-icons/fi';
+import { FiArrowUpRight, FiMail, FiMapPin } from 'react-icons/fi';
 import { FaGithub, FaLinkedin, FaInstagram } from 'react-icons/fa';
-import { useState } from 'react';
 import Magnetic from '../common/Magnetic';
 
-const EXPO = [0.16, 1, 0.3, 1];
-
 export default function Contact() {
-  const [copied, setCopied] = useState(false);
   const email = personalData.email;
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(email);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
   const socials = [
-    { name: 'LinkedIn', href: personalData.linkedin, icon: <FaLinkedin /> },
-    { name: 'GitHub', href: personalData.github, icon: <FaGithub /> },
-    { name: 'Gmail', href: personalData.email, icon: <FiMail /> },
-    { name: 'Instagram', href: personalData.instagram, icon: <FaInstagram /> },
+    { name: 'LinkedIn', href: personalData.linkedin, icon: <FaLinkedin />, bg: '#38BDF8' },
+    { name: 'GitHub', href: personalData.github, icon: <FaGithub />, bg: '#FFF8E7' },
+    { name: 'Gmail', href: `mailto:${personalData.email}`, icon: <FiMail />, bg: '#FF5D8F' },
+    { name: 'Instagram', href: personalData.instagram, icon: <FaInstagram />, bg: '#A78BFA' },
   ];
 
   return (
-    <section id="contact" className="editorial-section relative overflow-hidden rounded-[40px] sm:rounded-[50px] md:rounded-[60px] border border-white/10 bg-[#050505]">
-      {/* Orb */}
-      <div className="glow-orb w-[700px] h-[700px] left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-20"
-        style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%)' }} />
-
-      <div className="editorial-container max-w-[1400px] relative z-10">
-
-        {/* ── CTA block ── */}
-        <div className="text-center mb-28">
+    <section id="contact" className="relative w-full">
+      <div className="relative w-full overflow-hidden comic-halftone-yellow pt-20 sm:pt-28 pb-16 sm:pb-20 px-5 sm:px-8 md:px-12">
+        <div className="max-w-5xl mx-auto text-center relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mb-6"
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+            className="space-y-6"
           >
-            <span className="section-eyebrow">Let's Collaborate</span>
+            <span className="inline-block px-4 py-1 rounded-full bg-[#111111] text-[#FFD60A] font-mono text-[11px] font-black uppercase tracking-[0.22em]">
+              Let&apos;s Collaborate
+            </span>
+
+            <h2
+              className="comic-stroke-title uppercase"
+              style={{ fontSize: 'clamp(3.6rem, 11vw, 9rem)' }}
+            >
+              LET&apos;S BUILD <span style={{ color: '#FF5D8F' }}>TOGETHER!</span>
+            </h2>
+
+            <p className="inline-block max-w-lg mx-auto font-body font-semibold text-sm sm:text-base text-[#111111] bg-[#FFF8E7] border-[3px] border-[#111111] rounded-2xl px-6 py-4 shadow-[5px_5px_0px_#111111]">
+              Open for software engineering opportunities, freelance builds, and meaningful product collaborations.
+            </p>
+
+            <div className="flex flex-col items-center gap-4 pt-2">
+              <Magnetic>
+                <a
+                  id="contact-cta-btn"
+                  href={`mailto:${email}`}
+                  className="inline-flex items-center gap-3 px-9 py-4 rounded-full border-[3.5px] border-[#111111] bg-[#FF5D8F] text-[#111111] shadow-[6px_6px_0px_#111111] font-mono font-black text-xs sm:text-sm uppercase tracking-[0.16em] no-underline cursor-pointer transition-all duration-120 hover:bg-[#38BDF8] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+                >
+                  <span>Message Me</span>
+                  <FiMail className="w-4 h-4 stroke-[2.5]" />
+                </a>
+              </Magnetic>
+
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFF8E7] border-[2.5px] border-[#111111] font-mono text-[11px] font-bold text-[#111111]">
+                <FiMapPin className="w-3.5 h-3.5" />
+                <span>{personalData.location}</span>
+              </div>
+            </div>
           </motion.div>
 
-          <motion.h2
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.3 }}
-            variants={{
-              hidden: {},
-              visible: { transition: { staggerChildren: 0.15 } }
-            }}
-            className="font-display font-black tracking-tighter leading-[0.88] mb-12"
-            style={{ fontSize: 'clamp(3.5rem, 9vw, 9rem)', color: '#e8f0ff' }}
-          >
-            {['LET\'S', 'BUILD', 'THE'].map((word, i) => (
-              <motion.span
-                key={i}
-                variants={{
-                  hidden: { opacity: 0, scale: 0.5, y: 40 },
-                  visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.8, ease: EXPO } }
-                }}
-                className="inline-block mr-[0.25em]"
-              >
-                {word}
-              </motion.span>
-            ))}
-            <br />
-            <motion.span
-              variants={{
-                hidden: { opacity: 0, scale: 0.5, y: 40 },
-                visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.8, ease: EXPO } }
-              }}
-              className="text-gradient inline-block mt-1 sm:mt-2"
+          {/* Bottom Contact Bar */}
+          <div className="mt-14 pt-8 border-t-[3.5px] border-[#111111] flex flex-col md:flex-row items-center justify-between gap-5">
+            <a
+              href={`mailto:${email}`}
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#FFF8E7] border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] font-mono text-xs font-bold text-[#111111] no-underline hover:bg-[#4ADE80] transition-colors break-all"
             >
-              FUTURE.
-            </motion.span>
-          </motion.h2>
+              <FiMail className="w-4 h-4 shrink-0" />
+              <span>{email}</span>
+            </a>
 
-          <div className="flex flex-col items-center gap-8">
-            <Magnetic>
-              <button
-                id="contact-cta-btn"
-                onClick={copyToClipboard}
-                className="btn-primary text-base px-10 py-5"
-                style={{ borderRadius: '100px', fontSize: '0.9rem' }}
-              >
-                {copied ? 'Email Copied!' : 'Copy Email Address'}
-                {copied ? <FiCheck className="w-5 h-5" /> : <FiMail className="w-5 h-5" />}
-              </button>
-            </Magnetic>
-
-            <div className="flex items-center gap-3">
-              <div className="dot-live" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.28em]" style={{ color: '#2a3a5a' }}>
-                Direct Access: <span style={{ color: '#c7d9ff' }}>{email}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Footer info grid ── */}
-        <div
-          className="grid lg:grid-cols-3 gap-16 pt-20 items-start"
-          style={{ borderTop: '1px solid rgba(59,130,246,0.10)' }}
-        >
-          {/* Location */}
-          <div className="space-y-6">
-            <div className="flex items-center gap-3" style={{ color: '#7a8fbb' }}>
-              <FiMapPin className="w-4 h-4" style={{ color: '#3b82f6' }} />
-              <span className="font-body text-sm font-medium">{personalData.location}</span>
-            </div>
-            <p className="font-body text-sm leading-relaxed max-w-xs" style={{ color: '#4a5a80' }}>
-              Open for world-class engineering opportunities and strategic product partnerships.
-            </p>
-          </div>
-
-          {/* Social links */}
-          <div>
-            <h4 className="font-mono text-[9px] uppercase tracking-[0.4em] mb-8" style={{ color: '#2a3a5a' }}>
-              Social Media
-            </h4>
-            <ul className="grid grid-cols-2 gap-5">
+            <ul className="flex flex-wrap items-center justify-center gap-3">
               {socials.map((link) => (
                 <li key={link.name}>
                   <a
                     href={link.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 group no-underline transition-colors"
-                    style={{ color: '#4a5a80' }}
+                    target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                    rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer'}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] font-mono text-[11px] font-black uppercase text-[#111111] no-underline transition-all duration-120 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+                    style={{ backgroundColor: link.bg }}
                   >
-                    <span className="text-sm group-hover:text-blue-400 transition-colors">{link.icon}</span>
-                    <span className="font-display font-bold text-xs uppercase tracking-widest group-hover:text-blue-400 transition-colors">
-                      {link.name}
-                    </span>
-                    <FiArrowUpRight
-                      className="w-3 h-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-                      style={{ color: '#22d3ee' }}
-                    />
+                    <span className="text-sm">{link.icon}</span>
+                    <span className="hidden sm:inline">{link.name}</span>
+                    <FiArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-
-          {/* Core Expertise */}
-          <div>
-            <h4 className="font-mono text-[9px] uppercase tracking-[0.4em] mb-8" style={{ color: '#2a3a5a' }}>
-              Core Expertise
-            </h4>
-            <div className="flex flex-wrap gap-3">
-              <span className="badge">Full-Stack Development</span>
-              <span className="badge">UI/UX Design</span>
-            </div>
-          </div>
         </div>
-
       </div>
     </section>
   );

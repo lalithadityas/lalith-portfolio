@@ -1,24 +1,19 @@
-import { personalData } from '../../data/personal';
+import BrandBadge from '../common/BrandBadge';
+import IosEmoji from '../common/IosEmoji';
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
-    <footer
-      className="py-5 relative bg-[#050505] flex flex-row flex-wrap items-center justify-center gap-3 md:gap-4"
-    >
-      <div className="text-white/60 text-[15px] md:text-base font-body tracking-wide flex items-center">
-        All Rights Reserved By
-        <span className="font-display leading-none select-none ml-2" style={{ letterSpacing: '-0.03em' }}>
-          <span style={{ fontWeight: 600, color: '#f5f5f5' }}>{personalData.brandName.first}</span>
-          <span className="editorial-accent-serif" style={{ fontSize: '1.05em', marginLeft: '0.08em', color: 'var(--color-accent)' }}>
-            {personalData.brandName.last}
-          </span>
+    <footer className="py-5 px-5 bg-[#FFF8E7] border-t-[4px] border-[#111111] relative flex flex-row flex-wrap items-center justify-center gap-3 md:gap-4 text-[#111111]">
+      <div className="text-xs sm:text-sm font-mono font-bold tracking-wide flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5">
+        <span className="uppercase inline-flex flex-wrap items-center justify-center gap-1.5">
+          <span>Made with</span>
+          <IosEmoji emoji="☕" size={18} />
+          <span>,</span>
+          <IosEmoji emoji="❤️" size={18} />
+          <span>&amp; Sai Abhyankkar playlist by</span>
         </span>
+        <BrandBadge size="sm" />
       </div>
-      <p className="text-white/60 text-[13px] md:text-sm font-body tracking-widest">
-        &copy; {currentYear}
-      </p>
     </footer>
   );
 }

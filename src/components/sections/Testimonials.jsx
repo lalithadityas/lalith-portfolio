@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useRef, useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { FiX } from 'react-icons/fi';
@@ -14,15 +14,52 @@ function getAvatarUrl(name, image) {
 
 function TestimonialAvatar({ name, image }) {
   const avatarUrl = getAvatarUrl(name, image);
-
   return (
-    <div className="w-10 h-10 rounded-full overflow-hidden bg-white/10 shrink-0">
-      <img
-        src={avatarUrl}
-        alt={name}
-        className="w-full h-full object-cover"
-        loading="lazy"
-      />
+    <div className="w-10 h-10 rounded-full overflow-hidden border-[2.5px] border-[#111111] bg-[#FFD60A] shrink-0">
+      <img src={avatarUrl} alt={name} className="w-full h-full object-cover" loading="lazy" />
+    </div>
+  );
+}
+
+const CARD_TOP_ACCENTS = ['#FFD60A', '#38BDF8', '#4ADE80', '#A78BFA', '#FF8A00'];
+
+function ComicTestimonialCard({ testimonial, accentBg }) {
+  return (
+    <div className="flex-shrink-0 w-[280px] sm:w-[320px] md:w-[380px] rounded-[20px] border-[3.5px] border-[#111111] bg-[#FFF8E7] shadow-[5px_5px_0px_#111111] overflow-hidden flex flex-col">
+      <div
+        className="px-5 py-2 border-b-[3px] border-[#111111] flex items-center justify-center gap-2"
+        style={{ backgroundColor: accentBg }}
+      >
+        <div
+          className="text-lg tracking-widest relative inline-block bg-clip-text text-transparent"
+          style={{
+            backgroundImage: `linear-gradient(to right, #111111 ${(testimonial.rating / 5) * 100}%, rgba(17,17,17,0.22) ${(testimonial.rating / 5) * 100}%)`,
+          }}
+        >
+          ★★★★★
+        </div>
+        <span className="font-mono font-black text-xs text-[#111111]">
+          {Number(testimonial.rating).toFixed(1)}
+        </span>
+      </div>
+
+      <div className="p-5 flex flex-col gap-4 flex-1 justify-between">
+        <p className="font-body font-semibold text-xs md:text-sm leading-relaxed text-[#111111] text-center">
+          &ldquo;{testimonial.text}&rdquo;
+        </p>
+
+        <div className="flex items-center justify-start gap-3 pt-3 border-t-[2.5px] border-dashed border-[#111111]/35">
+          <TestimonialAvatar name={testimonial.name} image={testimonial.image} />
+          <div className="flex flex-col items-start">
+            <span className="font-display uppercase text-sm tracking-wide text-[#111111]">
+              {testimonial.name}
+            </span>
+            <span className="font-mono text-[10px] font-bold uppercase text-[#111111]/70">
+              {testimonial.role}
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -30,7 +67,9 @@ function TestimonialAvatar({ name, image }) {
 export default function Testimonials() {
   const [testimonials, setTestimonials] = useState([]);
   const sectionRef = useRef(null);
+  const closeTimerRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [hoverRating, setHoverRating] = useState(0);
 
@@ -41,14 +80,38 @@ export default function Testimonials() {
     message: '',
   });
 
+  const fetchTestimonials = async () => {
+    if (!supabase) return;
+    try {
+      const { data, error } = await supabase
+        .from('testimonials')
+        .select('*')
+        .eq('approved', true)
+        .order('created_at', { ascending: false });
+
+      if (!error && Array.isArray(data)) {
+        setTestimonials(data.map((item) => ({ ...item, text: item.message })));
+      }
+    } catch (err) {
+      console.error('Failed to fetch testimonials:', err);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!supabase) {
+      setStatusMessage({ type: 'error', text: 'Testimonials service is currently unavailable.' });
+      return;
+    }
 
     if (formData.rating === 0) {
       setStatusMessage({ type: 'error', text: 'Please select a rating (stars) before submitting.' });
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.name.trim())}&background=random&size=256`;
 
@@ -56,10 +119,10 @@ export default function Testimonials() {
         .from('testimonials')
         .insert([
           {
-            name: formData.name,
-            role: formData.role,
+            name: formData.name.trim(),
+            role: formData.role.trim(),
             rating: formData.rating,
-            message: formData.message,
+            message: formData.message.trim(),
             image: avatarUrl,
             approved: true,
           },
@@ -71,787 +134,321 @@ export default function Testimonials() {
         return;
       }
 
-      setFormData({
-        name: '',
-        role: '',
-        rating: 0,
-        message: '',
-      });
-
-      // Explicitly fetch testimonials again to update the UI immediately
+      setFormData({ name: '', role: '', rating: 0, message: '' });
       fetchTestimonials();
-
       setStatusMessage({ type: 'success', text: 'Thank you! Your testimonial has been added.' });
 
-      setTimeout(() => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = window.setTimeout(() => {
         setIsModalOpen(false);
         setStatusMessage(null);
         if (sectionRef.current) {
           sectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       }, 1500);
-
     } catch (err) {
       console.error(err);
       setStatusMessage({ type: 'error', text: 'An unexpected error occurred. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  /*
-  ============================================
-  CINEMATIC TRANSITION LOGIC
-  ============================================
-  */
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'start center'],
-  });
-
-  // section reveal
-  const y = useTransform(scrollYProgress, [0, 1], [180, 0]);
-
-  const opacity = useTransform(
-    scrollYProgress,
-    [0, 0.4, 1],
-    [0.2, 0.6, 1]
-  );
-
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0.96, 1]
-  );
-
-  // top project closing effect
-  const topMaskOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.35],
-    [1, 0]
-  );
-
-  const topMaskY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, -180]
-  );
-
-  // cinematic reveal
-  const clipPath = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [
-      'inset(18% 0% 0% 0% round 60px 60px 0 0)',
-      'inset(0% 0% 0% 0% round 60px 60px 0 0)',
-    ]
-  );
-
-  /*
-  ============================================
-  MARQUEE LOGIC
-  ============================================
-  */
-
-  const row1Base = testimonials;
-
-  const row2Base = [...testimonials].reverse();
-
-  const row1 = [...row1Base, ...row1Base];
-  const row2 = [...row2Base, ...row2Base];
   useEffect(() => {
-    fetchTestimonials();
-  }, []);
+    if (!supabase) return undefined;
+    let cancelled = false;
 
-  const fetchTestimonials = async () => {
-    const { data, error } = await supabase
-      .from('testimonials')
-      .select('*')
-      .eq('approved', true)
-      .order('created_at', {
-        ascending: false,
-      });
+    const load = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('testimonials')
+          .select('*')
+          .eq('approved', true)
+          .order('created_at', { ascending: false });
 
-    if (!error && data) {
-      // DB uses 'message', local renderer expects 'text', map it
-      const formattedData = data.map(item => ({
-        ...item,
-        text: item.message,
-      }));
-      setTestimonials(formattedData);
-    }
-  };
-  useEffect(() => {
+        if (!cancelled && !error && Array.isArray(data)) {
+          setTestimonials(data.map((item) => ({ ...item, text: item.message })));
+        }
+      } catch (err) {
+        console.error('Failed to fetch testimonials:', err);
+      }
+    };
+
+    load();
+
     const channel = supabase
       .channel('testimonials-live')
-      .on(
-        'postgres_changes',
-        {
-          event: '*',
-          schema: 'public',
-          table: 'testimonials',
-        },
-        () => {
-          fetchTestimonials();
-        }
-      )
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'testimonials' }, () => {
+        load();
+      })
       .subscribe();
-
     return () => {
+      cancelled = true;
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
       supabase.removeChannel(channel);
     };
   }, []);
+
+  const repeatToFill = (items, minCount = 4) => {
+    if (items.length === 0) return [];
+    const base = [];
+    while (base.length < minCount) {
+      base.push(...items);
+    }
+    return [...base, ...base];
+  };
+
+  const row1 = repeatToFill(testimonials);
+  const row2 = repeatToFill([...testimonials].reverse());
+
   return (
-    <motion.section
+    <section
       ref={sectionRef}
       id="testimonials"
-      style={{
-        y,
-      }}
-      className="
-relative
-z-20
-w-full
-    bg-[#050505]
-
-    mt-0
-
-    pt-16
-    md:pt-24
-
-    pb-32
-
-    rounded-t-[40px]
-    sm:rounded-t-[50px]
-    md:rounded-t-[60px]
-    rounded-b-none
-
-    border-t
-    border-white/10
-
-    shadow-[0_-20px_40px_rgba(0,0,0,0.5)]
-
-    overflow-hidden
-  "
+      className="relative z-20 w-full border-b-[4px] border-[#111111]"
     >
-
-      {/* ============================== */}
-      {/* PROJECTS CLOSING TRANSITION */}
-      {/* ============================== */}
-
-      <motion.div
-        style={{
-          opacity: topMaskOpacity,
-          y: topMaskY,
-        }}
-        className="
-      absolute
-      top-0
-      left-0
-      w-full
-      h-[260px]
-
-      z-40
-
-      pointer-events-none
-
-      bg-gradient-to-b
-      from-[#050505]
-      via-[#050505]
-      to-transparent
-    "
-      />
-
-      {/* top cinematic glow */}
-      <div
-        className="
-      absolute
-      top-0
-      left-0
-      w-full
-      h-40
-
-      bg-gradient-to-b
-      from-transparent
-      via-[#050505]/80
-      to-[#050505]
-
-      z-20
-      pointer-events-none
-    "
-      />
-
-      {/* center glow */}
-      <div
-        className="
-      absolute
-      inset-0
-      bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.03),transparent_70%)]
-      pointer-events-none
-    "
-      />
-
-      {/* ================================= */}
-      {/* HEADING */}
-      {/* ================================= */}
-
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 mb-10 md:mb-12 relative z-30">
-
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 120,
-            scale: 0.85,
-            filter: 'blur(10px)',
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            filter: 'blur(0px)',
-          }}
-          viewport={{
-            once: true,
-            amount: 0.4,
-          }}
-          transition={{
-            duration: 0.8,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="relative flex flex-col items-center"
-        >
-
-          <h2
-            className="
-          relative
-          text-center
-          font-display
-          font-black
-          tracking-[-0.05em]
-          leading-none
-          text-white
-          z-10
-        "
-            style={{
-              fontSize: 'clamp(2.5rem, 6vw, 4.5rem)',
-            }}
-          >
-            What People
-            <br />
-
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#e0e0e0] to-[#808080]">
-              Are Saying
+      <div className="relative w-full comic-halftone-pink pt-20 md:pt-28 pb-20 md:pb-24 overflow-hidden">
+        {/* Heading */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 mb-12 relative z-30">
+          <div className="relative flex flex-col items-center text-center">
+            <span className="inline-block mb-3 px-3.5 py-1 rounded-full bg-[#FFD60A] border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] font-mono text-[11px] font-black uppercase tracking-[0.2em] text-[#111111]">
+              PEER REVIEWS & FEEDBACK
             </span>
-          </h2>
-
-          {/* floating emoji right */}
-          <motion.div
-            animate={{
-              y: [0, -15, 0],
-              rotate: [0, 10, 0],
-            }}
-            transition={{
-              duration: 4,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-            className="
-          absolute
-          -right-4
-          md:right-10
-          lg:right-32
-          -top-10
-          md:-top-16
-          opacity-50
-          md:opacity-100
-          z-[-1]
-          hidden
-          sm:block
-        "
-          >
-            <IosEmoji emoji="😍" size={160} />
-          </motion.div>
-
-          {/* floating emoji left */}
-          <motion.div
-            animate={{
-              y: [0, -20, 0],
-              rotate: [0, -10, 0],
-            }}
-            transition={{
-              duration: 5,
-              repeat: Infinity,
-              ease: 'easeInOut',
-              delay: 1,
-            }}
-            className="
-          absolute
-          -left-4
-          md:left-10
-          lg:left-32
-          -bottom-10
-          md:-bottom-16
-          opacity-50
-          md:opacity-100
-          z-[-1]
-          hidden
-          sm:block
-        "
-          >
-            <IosEmoji emoji="😲" size={140} />
-          </motion.div>
-        </motion.div>
-      </div>
-
-      {/* ================================= */}
-      {/* MARQUEE */}
-      {/* ================================= */}
-
-      <div className="relative flex flex-col gap-6 w-full overflow-hidden py-4 z-20">
-
-        {/* fade left */}
-        <div
-          className="
-        absolute
-        left-0
-        top-0
-        bottom-0
-
-        w-20
-        md:w-40
-
-        bg-gradient-to-r
-        from-[#050505]
-        to-transparent
-
-        z-10
-        pointer-events-none
-      "
-        />
-
-        {/* fade right */}
-        <div
-          className="
-        absolute
-        right-0
-        top-0
-        bottom-0
-
-        w-20
-        md:w-40
-
-        bg-gradient-to-l
-        from-[#050505]
-        to-transparent
-
-        z-10
-        pointer-events-none
-      "
-        />
-
-        {/* row 1 */}
-        <motion.div
-          className="flex gap-6 px-3"
-          animate={{
-            x: ['0%', '-50%'],
-          }}
-          transition={{
-            ease: 'linear',
-            duration: 40,
-            repeat: Infinity,
-          }}
-          style={{
-            width: 'max-content',
-          }}
-        >
-
-          {row1.map((testimonial, idx) => (
-
-            <div
-              key={idx}
-              className="
-            flex-shrink-0
-
-            w-[280px]
-            sm:w-[320px]
-            md:w-[380px]
-
-            rounded-[24px]
-
-            border
-            border-white/20
-
-            bg-[#111]
-
-            p-5
-            md:p-6
-
-            flex
-            flex-col
-            gap-4
-
-            hover:border-white/40
-
-            transition-colors
-            duration-300
-          "
+            <h2
+              className="comic-stroke-title uppercase"
+              style={{ fontSize: 'clamp(3rem, 7.5vw, 6.2rem)' }}
             >
+              WHAT PEOPLE <span style={{ color: '#FFD60A' }}>SAY</span>
+            </h2>
 
-              <div className="flex flex-col items-center gap-1 mb-1">
-                <div className="flex items-center gap-2 text-white">
-                  <div
-                    className="text-lg tracking-widest relative inline-block bg-clip-text text-transparent"
-                    style={{
-                      backgroundImage: `linear-gradient(to right, #FFD700 ${(testimonial.rating / 5) * 100}%, rgba(255,255,255,0.2) ${(testimonial.rating / 5) * 100}%)`
-                    }}
-                  >
-                    ★★★★★
-                  </div>
-
-                  <span className="font-bold text-sm">
-                    {Number(testimonial.rating).toFixed(1)}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-white/80 text-xs md:text-sm leading-relaxed flex-grow text-center">
-                "{testimonial.text}"
-              </p>
-
-              <div className="flex items-center justify-start gap-3 mt-auto pt-3 border-t border-white/10">
-
-                <TestimonialAvatar name={testimonial.name} image={testimonial.image} />
-
-                <div className="flex flex-col items-start">
-                  <span className="text-white font-bold text-xs tracking-wider uppercase">
-                    {testimonial.name}
-                  </span>
-
-                  <span className="text-white/50 text-[10px] tracking-wide uppercase mt-0.5">
-                    {testimonial.role}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* row 2 */}
-        <motion.div
-          className="flex gap-6 px-3"
-          animate={{
-            x: ['-50%', '0%'],
-          }}
-          transition={{
-            ease: 'linear',
-            duration: 45,
-            repeat: Infinity,
-          }}
-          style={{
-            width: 'max-content',
-          }}
-        >
-
-          {row2.map((testimonial, idx) => (
-
-            <div
-              key={`r2-${idx}`}
-              className="
-            flex-shrink-0
-
-            w-[280px]
-            sm:w-[320px]
-            md:w-[380px]
-
-            rounded-[24px]
-
-            border
-            border-white/20
-
-            bg-[#111]
-
-            p-5
-            md:p-6
-
-            flex
-            flex-col
-            gap-4
-
-            hover:border-white/40
-
-            transition-colors
-            duration-300
-          "
-            >
-
-              <div className="flex flex-col items-center gap-1 mb-1">
-                <div className="flex items-center gap-2 text-white">
-                  <div
-                    className="text-lg tracking-widest relative inline-block bg-clip-text text-transparent"
-                    style={{
-                      backgroundImage: `linear-gradient(to right, #FFD700 ${(testimonial.rating / 5) * 100}%, rgba(255,255,255,0.2) ${(testimonial.rating / 5) * 100}%)`
-                    }}
-                  >
-                    ★★★★★
-                  </div>
-
-                  <span className="font-bold text-sm">
-                    {Number(testimonial.rating).toFixed(1)}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-white/80 text-xs md:text-sm leading-relaxed flex-grow text-center">
-                "{testimonial.text}"
-              </p>
-
-              <div className="flex items-center justify-start gap-3 mt-auto pt-3 border-t border-white/10">
-
-                <TestimonialAvatar name={testimonial.name} image={testimonial.image} />
-
-                <div className="flex flex-col items-start">
-                  <span className="text-white font-bold text-xs tracking-wider uppercase">
-                    {testimonial.name}
-                  </span>
-
-                  <span className="text-white/50 text-[10px] tracking-wide uppercase mt-0.5">
-                    {testimonial.role}
-                  </span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* =
-  {/* ================================= */}
-      {/* LUXURY CTA (Split Layout)         */}
-      {/* ================================= */}
-
-      <div className="relative mt-16 md:mt-24 mb-20 w-full max-w-7xl mx-auto px-6 z-30 overflow-hidden min-h-[500px] flex items-center justify-center">
-
-        {/* ambient glow */}
-        <div className="absolute w-[500px] h-[500px] bg-white/[0.03] blur-[140px] rounded-full pointer-events-none" />
-
-        <motion.div layout className="w-full flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-24 xl:gap-32">
-
-          {/* LEFT SIDE (Content) */}
-          <motion.div layout className="flex flex-col items-center text-center max-w-md w-full">
-
-            {/* floating icon */}
             <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 100, damping: 20 }}
-              className="relative mb-8"
+              animate={{ y: [0, -10, 0], rotate: [0, 8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden md:block absolute right-8 lg:right-24 -top-4"
             >
-              <motion.div
-                animate={{ y: [0, -12, 0] }}
-                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-                className="leading-none select-none drop-shadow-[0_0_40px_rgba(255,255,255,0.15)] flex items-center justify-center"
-              >
-                <IosEmoji emoji="🤝" size={180} />
-              </motion.div>
+              <IosEmoji emoji="😍" size={96} />
             </motion.div>
 
-            <h3
-              className="text-white font-display font-black tracking-[-0.04em] leading-none"
-              style={{ fontSize: 'clamp(2rem,5vw,3.5rem)' }}
+            <motion.div
+              animate={{ y: [0, -12, 0], rotate: [0, -8, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+              className="hidden md:block absolute left-8 lg:left-24 -bottom-4"
             >
-              Share Your<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-white/40">
-                Experience
-              </span>
-            </h3>
+              <IosEmoji emoji="😲" size={88} />
+            </motion.div>
+          </div>
+        </div>
 
-            <p className="mt-5 text-white/50 max-w-md text-sm md:text-base leading-relaxed">
-              Your words help shape meaningful collaborations and inspire future work experiences.
-            </p>
+        {/* Marquee */}
+        {testimonials.length > 0 && (
+          <div className="relative flex flex-col gap-6 w-full overflow-hidden py-4 z-20">
+            <motion.div
+              className="flex gap-6 px-3"
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{ ease: 'linear', duration: 40, repeat: Infinity }}
+              style={{ width: 'max-content' }}
+            >
+              {row1.map((testimonial, idx) => (
+                <ComicTestimonialCard
+                  key={`r1-${testimonial.id ?? testimonial.name}-${idx}`}
+                  testimonial={testimonial}
+                  accentBg={CARD_TOP_ACCENTS[idx % CARD_TOP_ACCENTS.length]}
+                />
+              ))}
+            </motion.div>
+
+            <motion.div
+              className="flex gap-6 px-3"
+              animate={{ x: ['-50%', '0%'] }}
+              transition={{ ease: 'linear', duration: 45, repeat: Infinity }}
+              style={{ width: 'max-content' }}
+            >
+              {row2.map((testimonial, idx) => (
+                <ComicTestimonialCard
+                  key={`r2-${testimonial.id ?? testimonial.name}-${idx}`}
+                  testimonial={testimonial}
+                  accentBg={CARD_TOP_ACCENTS[(idx + 2) % CARD_TOP_ACCENTS.length]}
+                />
+              ))}
+            </motion.div>
+          </div>
+        )}
+
+        {/* CTA + Submission Form */}
+        <div className="relative mt-14 md:mt-20 w-full max-w-6xl mx-auto px-5 sm:px-6 z-30 flex items-center justify-center">
+          <motion.div layout className="w-full flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-20">
+            <motion.div layout className="flex flex-col items-center text-center max-w-md w-full bg-[#FFF8E7] border-[4px] border-[#111111] rounded-[24px] p-6 sm:p-8 shadow-[7px_7px_0px_#111111]">
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                className="mb-4"
+              >
+                <IosEmoji emoji="🤝" size={110} />
+              </motion.div>
+
+              <h3 className="font-display uppercase text-3xl sm:text-4xl text-[#111111] leading-none">
+                Share Your <span className="text-[#FF5D8F]">Experience</span>
+              </h3>
+
+              <p className="mt-3 font-body font-medium text-sm text-[#111111]/85 leading-relaxed">
+                Your words help shape meaningful collaborations and inspire future work experiences.
+              </p>
+
+              <AnimatePresence mode="popLayout">
+                {!isModalOpen && (
+                  <Magnetic>
+                    <motion.button
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      onClick={() => setIsModalOpen(true)}
+                      whileHover={{ y: -2 }}
+                      whileTap={{ x: 3, y: 3 }}
+                      className="mt-6 px-6 py-3 rounded-full border-[3px] border-[#111111] bg-[#FFD60A] shadow-[4px_4px_0px_#111111] font-mono text-[11px] font-black uppercase tracking-[0.12em] text-[#111111] cursor-pointer hover:bg-[#38BDF8] transition-colors"
+                    >
+                      Share Your Experience
+                    </motion.button>
+                  </Magnetic>
+                )}
+              </AnimatePresence>
+            </motion.div>
 
             <AnimatePresence mode="popLayout">
-              {!isModalOpen && (
-                <Magnetic>
-                  <motion.button
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    onClick={() => setIsModalOpen(true)}
-                    whileHover={{ scale: 1.04, y: -2 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="
-                  group relative mt-10 inline-flex items-center justify-center
-                  px-8 md:px-10 py-4 rounded-full border border-white/20
-                  bg-gradient-to-b from-white/[0.08] to-white/[0.01]
-                  backdrop-blur-xl overflow-hidden
-                  transition-all duration-500 hover:border-white/40 hover:from-white/[0.12] hover:to-white/[0.02] cursor-pointer
-                  shadow-[0_4px_30px_rgba(0,0,0,0.1)]
-                "
-                  >
-                    <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.18),transparent_70%)]" />
-                    <span className="relative z-10 text-white font-bold uppercase tracking-[0.2em] text-[11px] md:text-xs">
-                      SHARE YOUR EXPERIENCE WORKING WITH ME
-                    </span>
-                  </motion.button>
-                </Magnetic>
+              {isModalOpen && (
+                <motion.div
+                  initial={{ opacity: 0, x: 36 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 36 }}
+                  transition={{ duration: 0.4 }}
+                  className="w-full max-w-lg lg:w-1/2"
+                >
+                  <div className="relative w-full bg-[#FFF8E7] border-[4px] border-[#111111] rounded-[24px] p-6 sm:p-8 shadow-[8px_8px_0px_#111111]">
+                    <button
+                      onClick={() => {
+                        setIsModalOpen(false);
+                        setStatusMessage(null);
+                      }}
+                      aria-label="Close form"
+                      className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#FF5D8F] border-[2.5px] border-[#111111] shadow-[2px_2px_0px_#111111] flex items-center justify-center text-[#111111] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                    >
+                      <FiX className="w-4 h-4 stroke-[3]" />
+                    </button>
+
+                    <h3 className="text-2xl md:text-3xl font-display uppercase mb-6 text-[#111111]">
+                      Share Your Experience
+                    </h3>
+
+                    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-mono text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                          Your Name
+                        </label>
+                        <input
+                          required
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className="w-full border-[3px] border-[#111111] bg-white rounded-xl px-4 py-2.5 font-body font-medium text-[#111111] focus:outline-none focus:bg-[#FFD60A]/25"
+                          placeholder="You are?"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-mono text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                          Role
+                        </label>
+                        <input
+                          required
+                          type="text"
+                          value={formData.role}
+                          onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                          className="w-full border-[3px] border-[#111111] bg-white rounded-xl px-4 py-2.5 font-body font-medium text-[#111111] focus:outline-none focus:bg-[#FFD60A]/25"
+                          placeholder="What are you to lalith?"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-mono text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                          Rating
+                        </label>
+                        <div className="flex gap-2">
+                          {[1, 2, 3, 4, 5].map((star) => {
+                            const activeRating = hoverRating || formData.rating;
+                            return (
+                              <div
+                                key={star}
+                                className="relative text-3xl cursor-pointer"
+                                onMouseLeave={() => setHoverRating(0)}
+                              >
+                                <span className="text-[#111111]/20">★</span>
+                                <div
+                                  className="absolute top-0 left-0 w-1/2 h-full z-10"
+                                  onMouseEnter={() => setHoverRating(star - 0.5)}
+                                  onClick={() => setFormData({ ...formData, rating: star - 0.5 })}
+                                />
+                                <div
+                                  className="absolute top-0 right-0 w-1/2 h-full z-10"
+                                  onMouseEnter={() => setHoverRating(star)}
+                                  onClick={() => setFormData({ ...formData, rating: star })}
+                                />
+                                <div
+                                  className="absolute top-0 left-0 h-full overflow-hidden pointer-events-none text-[#FFD60A] transition-all"
+                                  style={{
+                                    width: activeRating >= star ? '100%' : activeRating >= star - 0.5 ? '50%' : '0%',
+                                    WebkitTextStroke: '1px #111111',
+                                  }}
+                                >
+                                  ★
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col gap-1.5">
+                        <label className="font-mono text-[11px] font-black uppercase tracking-wider text-[#111111]">
+                          Your Message
+                        </label>
+                        <textarea
+                          required
+                          rows={4}
+                          value={formData.message}
+                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          className="w-full border-[3px] border-[#111111] bg-white rounded-xl px-4 py-2.5 font-body font-medium text-[#111111] focus:outline-none focus:bg-[#FFD60A]/25 resize-none"
+                          placeholder="Working with Lalith was..."
+                        />
+                      </div>
+
+                      {statusMessage && (
+                        <div
+                          className={`p-3 rounded-xl border-[2.5px] border-[#111111] font-mono text-xs font-bold ${
+                            statusMessage.type === 'error' ? 'bg-[#FF5D8F] text-[#111111]' : 'bg-[#4ADE80] text-[#111111]'
+                          }`}
+                        >
+                          {statusMessage.text}
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className={`mt-2 w-full rounded-full border-[3px] border-[#111111] bg-[#111111] text-[#FFD60A] shadow-[4px_4px_0px_#38BDF8] font-mono text-xs font-black uppercase tracking-wider py-3.5 transition-all ${
+                          isSubmitting
+                            ? 'opacity-60 cursor-wait'
+                            : 'cursor-pointer hover:bg-[#FFD60A] hover:text-[#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none'
+                        }`}
+                      >
+                        {isSubmitting ? 'Submitting...' : 'Submit Testimonial'}
+                      </button>
+                    </form>
+                  </div>
+                </motion.div>
               )}
             </AnimatePresence>
           </motion.div>
-
-          {/* RIGHT SIDE (Form) */}
-          <AnimatePresence mode="popLayout">
-            {isModalOpen && (
-              <motion.div
-                initial={{ opacity: 0, x: 40, filter: 'blur(10px)' }}
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                exit={{ opacity: 0, x: 40, filter: 'blur(10px)' }}
-                transition={{ duration: 0.5, ease: 'easeOut' }}
-                className="w-full max-w-lg lg:w-1/2"
-              >
-                <div className="relative w-full bg-[#0C0C0C] border border-white/10 rounded-[32px] p-6 sm:p-8 shadow-2xl z-10">
-                  <button
-                    onClick={() => {
-                      setIsModalOpen(false);
-                      setStatusMessage(null);
-                    }}
-                    className="absolute top-6 right-6 text-white/50 hover:text-white transition-colors cursor-pointer"
-                  >
-                    <FiX className="w-6 h-6" />
-                  </button>
-
-                  <h3 className="text-2xl md:text-3xl font-display font-bold text-white mb-6">
-                    Share Your Experience
-                  </h3>
-
-                  <form
-                    onSubmit={handleSubmit}
-                    className="flex flex-col gap-4"
-                  >
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-white/70 text-xs font-bold uppercase tracking-wider">
-                        Your Name
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        value={formData.name}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            name: e.target.value,
-                          })
-                        }
-                        className="w-full bg-[#111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white/30 transition-colors"
-                        placeholder="You are?"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-white/70 text-xs font-bold uppercase tracking-wider">
-                        Role
-                      </label>
-                      <input
-                        required
-                        type="text"
-                        value={formData.role}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            role: e.target.value,
-                          })
-                        }
-                        className="w-full bg-[#111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white/30 transition-colors"
-                        placeholder="What are you to lalith?"
-                      />
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-white/70 text-xs font-bold uppercase tracking-wider">
-                        Rating
-                      </label>
-                      <div className="flex gap-2">
-                        {[1, 2, 3, 4, 5].map((star) => {
-                          const activeRating = hoverRating || formData.rating;
-                          return (
-                            <div
-                              key={star}
-                              className="relative text-3xl cursor-pointer"
-                              onMouseLeave={() => setHoverRating(0)}
-                            >
-                              {/* Background (Empty) */}
-                              <span className="text-white/20">★</span>
-
-                              {/* Left Half Click Area */}
-                              <div
-                                className="absolute top-0 left-0 w-1/2 h-full z-10"
-                                onMouseEnter={() => setHoverRating(star - 0.5)}
-                                onClick={() => setFormData({ ...formData, rating: star - 0.5 })}
-                              />
-
-                              {/* Right Half Click Area */}
-                              <div
-                                className="absolute top-0 right-0 w-1/2 h-full z-10"
-                                onMouseEnter={() => setHoverRating(star)}
-                                onClick={() => setFormData({ ...formData, rating: star })}
-                              />
-
-                              {/* Foreground (Filled) */}
-                              <div
-                                className="absolute top-0 left-0 h-full overflow-hidden pointer-events-none text-[#FFD700] transition-all"
-                                style={{
-                                  width: activeRating >= star ? '100%' : activeRating >= star - 0.5 ? '50%' : '0%'
-                                }}
-                              >
-                                ★
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col gap-1.5">
-                      <label className="text-white/70 text-xs font-bold uppercase tracking-wider">
-                        Your Message
-                      </label>
-                      <textarea
-                        required
-                        rows={4}
-                        value={formData.message}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            message: e.target.value,
-                          })
-                        }
-                        className="w-full bg-[#111] border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white/30 transition-colors resize-none"
-                        placeholder="Working with Lalith was..."
-                      />
-                    </div>
-
-                    {statusMessage && (
-                      <div className={`mt-2 p-3 rounded-xl text-sm font-medium ${statusMessage.type === 'error' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'bg-green-500/10 text-green-400 border border-green-500/20'}`}>
-                        {statusMessage.text}
-                      </div>
-                    )}
-
-                    <button
-                      type="submit"
-                      className="mt-4 w-full bg-white text-black font-bold uppercase tracking-wider py-4 rounded-xl hover:bg-gray-200 transition-colors cursor-pointer"
-                    >
-                      Submit Testimonial
-                    </button>
-                  </form>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-        </motion.div>
+        </div>
       </div>
-
-    </motion.section>
-
+    </section>
   );
 }
