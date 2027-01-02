@@ -1,106 +1,92 @@
-import { motion } from 'framer-motion';
-import { certificationsData as certifications } from '../../data/certifications';
-import { FiShield, FiArrowUpRight, FiCpu, FiCloud } from 'react-icons/fi';
+import { FiAward, FiCheckCircle, FiExternalLink } from 'react-icons/fi';
+import { FaAws } from 'react-icons/fa';
+import { GrOracle } from 'react-icons/gr';
+import HighlightBar from '../common/HighlightBar';
+import { certificationsSection, certificationsData } from '../../data/certifications';
 
-const getCertIcon = (title) => {
-  if (title?.toLowerCase().includes('aws') || title?.toLowerCase().includes('cloud')) {
-    return <FiCloud className="w-5 h-5 text-indigo-400" />;
+function getCertTheme(cert) {
+  const haystack = `${cert.issuer ?? ''} ${cert.title ?? ''}`.toLowerCase();
+  if (haystack.includes('aws') || haystack.includes('amazon')) {
+    return { label: 'AWS', Icon: FaAws, iconClass: 'w-8 h-8', headerBg: '#FFD60A', iconColor: '#111111' };
   }
-  return <FiCpu className="w-5 h-5 text-indigo-400" />;
-};
-
-const EXPO = [0.16, 1, 0.3, 1];
+  if (haystack.includes('oracle') || haystack.includes('oci')) {
+    return { label: 'OCI', Icon: GrOracle, iconClass: 'w-9 h-9', headerBg: '#FF5D8F', iconColor: '#111111' };
+  }
+  return { label: 'CERT', Icon: FiAward, iconClass: 'w-7 h-7', headerBg: '#4ADE80', iconColor: '#111111' };
+}
 
 export default function Certifications() {
   return (
-    <section id="certifications" className="editorial-section relative overflow-hidden">
-      {/* Orb */}
-      <div className="glow-orb w-[500px] h-[500px] left-[-10%] top-[10%] opacity-15"
-        style={{ background: 'radial-gradient(circle, rgba(6,182,212,0.3) 0%, transparent 70%)' }} />
+    <HighlightBar
+      {...certificationsSection}
+      indexNumber="04"
+      previewTags={['AWS Cloud Practitioner', 'OCI GenAI & Data Science']}
+      delay={0.12}
+      spacingClass="py-3 sm:py-3.5"
+    >
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        {certificationsData.map((cert) => {
+          const theme = getCertTheme(cert);
+          const CertIcon = theme.Icon;
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10">
-
-        {/* Header */}
-        <div className="mb-16">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center gap-3 mb-6"
-          >
-            <FiShield className="w-4 h-4" style={{ color: '#22d3ee' }} />
-            <span className="section-eyebrow">Trust Architecture</span>
-          </motion.div>
-
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: EXPO }}
-            className="font-display font-black tracking-tighter"
-            style={{ fontSize: 'clamp(2.5rem, 5vw, 4rem)', color: '#e8f0ff', lineHeight: 1.0 }}
-          >
-            My <br />
-            <span className="text-gradient">Certifications</span>
-          </motion.h2>
-        </div>
-
-        {/* Cards */}
-        <div className="grid md:grid-cols-2 gap-6">
-          {certifications.map((cert, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.12, duration: 0.7, ease: EXPO }}
-              className="group relative p-7 rounded-2xl flex items-center justify-between overflow-hidden transition-all duration-500"
-              style={{
-                background: 'linear-gradient(135deg, rgba(14,24,55,0.70) 0%, rgba(8,15,38,0.60) 100%)',
-                border: '1px solid rgba(59,130,246,0.10)',
-                borderTop: '1px solid rgba(100,160,255,0.16)',
-                backdropFilter: 'blur(20px)',
-              }}
+          return (
+            <article
+              key={cert.title}
+              className="rounded-[20px] border-[3.5px] border-[#111111] bg-[#FFF8E7] shadow-[5px_5px_0px_#111111] overflow-hidden flex flex-col justify-between transition-transform duration-150 hover:-translate-y-1 hover:shadow-[7px_7px_0px_#111111]"
             >
-              {/* Hover gradient */}
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none rounded-2xl"
-                style={{ background: 'linear-gradient(135deg, rgba(6,182,212,0.06) 0%, transparent 60%)' }} />
-
-              <div className="relative z-10 flex items-center gap-5">
-                <div
-                  className="w-13 h-13 w-[3.25rem] h-[3.25rem] rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110"
-                  style={{
-                    background: 'rgba(6,10,24,0.80)',
-                    border: '1px solid rgba(6,182,212,0.20)',
-                    boxShadow: '0 0 20px rgba(6,182,212,0.08)',
-                  }}
-                >
-                  {cert.icon || getCertIcon(cert.title)}
-                </div>
-                <div>
-                  <h3
-                    className="font-display font-bold text-base tracking-tight mb-1 transition-colors duration-300 group-hover:text-gradient"
-                    style={{ color: '#c7d9ff' }}
-                  >
-                    {cert.title}
-                  </h3>
-                  <span className="font-mono text-[9px] uppercase tracking-widest" style={{ color: '#2a3a5a' }}>
-                    {cert.issuer}
-                  </span>
-                </div>
-              </div>
-
               <div
-                className="relative z-10 transition-colors duration-300 group-hover:text-cyan-400"
-                style={{ color: '#2a3a5a' }}
+                className="px-5 py-3 border-b-[3px] border-[#111111] flex items-center justify-between gap-2"
+                style={{ backgroundColor: theme.headerBg }}
               >
-                <FiArrowUpRight className="w-5 h-5" />
+                <span className="font-mono text-[10px] font-black uppercase tracking-[0.18em] px-2.5 py-0.5 rounded-full bg-[#FFF8E7] border-2 border-[#111111] text-[#111111]">
+                  {theme.label}
+                </span>
+                <span className="inline-flex items-center gap-1 font-mono text-[10px] font-black uppercase text-[#111111]">
+                  <FiCheckCircle className="w-3.5 h-3.5 stroke-[2.5]" />
+                  Verified
+                </span>
               </div>
-            </motion.div>
-          ))}
-        </div>
 
+              <div className="p-5 sm:p-6 flex flex-col justify-between gap-5 flex-1">
+                <div className="flex items-start gap-4">
+                  <div
+                    className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-[3px] border-[#111111] shadow-[3px_3px_0px_#111111] flex items-center justify-center shrink-0 bg-white"
+                    aria-hidden="true"
+                  >
+                    <CertIcon className={theme.iconClass} style={{ color: theme.iconColor }} />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <h4 className="font-display uppercase text-lg sm:text-xl leading-snug text-[#111111]">
+                      {cert.title}
+                    </h4>
+                    <p className="font-mono text-[11px] font-bold uppercase text-[#111111]/70">
+                      {cert.issuer}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t-[2.5px] border-dashed border-[#111111]/35">
+                  <span className="font-mono text-[11px] font-black uppercase px-2.5 py-1 rounded-full border-2 border-[#111111] bg-white text-[#111111]">
+                    Issued: {cert.date}
+                  </span>
+
+                  {cert.credentialUrl && (
+                    <a
+                      href={cert.credentialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full font-mono text-[10px] font-black uppercase tracking-wider border-[2.5px] border-[#111111] bg-[#111111] text-[#FFD60A] shadow-[3px_3px_0px_#FF5D8F] no-underline hover:bg-[#FFD60A] hover:text-[#111111] transition-colors"
+                    >
+                      <span>Show Credential</span>
+                      <FiExternalLink className="w-3 h-3 stroke-[2.5]" />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
-    </section>
+    </HighlightBar>
   );
 }
