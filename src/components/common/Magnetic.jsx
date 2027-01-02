@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react'
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 /**
@@ -10,6 +10,7 @@ export default function Magnetic({ children, strength = 0.35 }) {
     const [position, setPosition] = useState({ x: 0, y: 0 });
 
     const handleMouse = (e) => {
+        if (!ref.current) return;
         const { clientX, clientY } = e;
         const { height, width, left, top } = ref.current.getBoundingClientRect();
         const middleX = clientX - (left + width / 2);

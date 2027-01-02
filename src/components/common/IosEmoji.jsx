@@ -12,22 +12,6 @@
  *   className — Optional className
  */
 
-/**
- * Converts an emoji character to its hex codepoint string,
- * handling multi-codepoint sequences (e.g. flag emojis, ZWJ sequences).
- * Apple's dataset uses the full sequence joined by dashes, no variation selectors.
- */
-function emojiToCodepoint(emoji) {
-  const codePoints = [];
-  for (const char of emoji) {
-    const cp = char.codePointAt(0);
-    // Skip variation selector-16 (U+FE0F) — Apple omits it in filenames
-    if (cp === 0xfe0f) continue;
-    codePoints.push(cp.toString(16).toLowerCase());
-  }
-  return codePoints.join('-');
-}
-
 const IosEmoji = ({ emoji, size = 64, style = {}, className = '' }) => {
   const src = `https://emojicdn.elk.sh/${emoji}?style=apple`;
 
