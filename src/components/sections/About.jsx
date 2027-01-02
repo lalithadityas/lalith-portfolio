@@ -1,557 +1,377 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import FadeIn from '../common/FadeIn';
-import AnimatedText from '../common/AnimatedText';
 import Magnetic from '../common/Magnetic';
 import { aboutData } from '../../data/about';
 import { personalData } from '../../data/personal';
 import {
-  FiFile, FiEye, FiDownload, FiX, FiMinus, FiPlus
+  FiFile, FiDownload, FiX, FiMinus, FiPlus, FiMail
 } from 'react-icons/fi';
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-// Resume path is managed in src/data/about.js → aboutData.resumePath
+import { FaGithub, FaLinkedinIn, FaMediumM, FaInstagram } from 'react-icons/fa';
+import { FaXTwitter } from 'react-icons/fa6';
+import { motion, AnimatePresence } from 'framer-motion';
 
 /* ─────────────────────────────────────────
-   RESUME POPUP  (image-2 style card)
-───────────────────────────────────────── */
-const ResumePopup = ({ onView, layoutId }) => (
-  <motion.div
-    layoutId={layoutId}
-    initial={{ opacity: 0, scale: 0.9, y: 15 }}
-    animate={{ opacity: 1, scale: 1, y: 0 }}
-    transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-    style={{
-      position: 'absolute',
-      width: 250,
-      background: 'linear-gradient(160deg, rgba(18, 22, 38, 0.65) 0%, rgba(10, 14, 28, 0.85) 100%)',
-      backdropFilter: 'blur(32px) saturate(140%)',
-      WebkitBackdropFilter: 'blur(32px) saturate(140%)',
-      border: '1px solid rgba(255, 255, 255, 0.08)',
-      borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-      borderRadius: 16,
-      boxShadow:
-        'inset 0 1px 1px rgba(255, 255, 255, 0.15),' +
-        '0 24px 64px rgba(0, 0, 0, 0.8),' +
-        '0 0 30px rgba(99, 102, 241, 0.15)',
-      overflow: 'hidden',
-      zIndex: 200,
-    }}
-  >
-    {/* Ambient Glow */}
-    <div style={{
-      position: 'absolute',
-      top: -20, left: -20, right: -20, height: 80,
-      background: 'radial-gradient(ellipse at top, rgba(99,102,241,0.15), transparent 70%)',
-      pointerEvents: 'none'
-    }} />
-
-    {/* iOS Window Controls */}
-    <div style={{ display: 'flex', gap: 7, padding: '14px 16px 0', position: 'relative' }}>
-      <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#ff5f56', boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.3)' }} />
-      <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#ffbd2e', boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.3)' }} />
-      <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: '#27c93f', boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.3)' }} />
-    </div>
-
-    {/* Name + doc icon row */}
-    <div style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '12px 16px 12px',
-      position: 'relative'
-    }}>
-      <div>
-        <motion.div
-          layoutId="resume-text-morph"
-          style={{
-            fontFamily: 'Syne, sans-serif',
-            fontWeight: 800,
-            fontSize: '0.92rem',
-            letterSpacing: '-0.02em',
-            background: 'linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            lineHeight: 1.15,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {personalData.displayName}
-        </motion.div>
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          style={{
-            fontFamily: 'Syne, sans-serif',
-            fontWeight: 700,
-            fontSize: '0.52rem',
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            color: '#818cf8',
-            marginTop: 6,
-            whiteSpace: 'nowrap',
-          }}
-        >
-          {personalData.role}
-        </motion.div>
-      </div>
-
-      {/* Doc icon */}
-      <motion.div
-        layoutId="resume-icon-morph"
-        style={{
-          width: 38, height: 38, borderRadius: 12, flexShrink: 0,
-          background: 'linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(168,85,247,0.1) 100%)',
-          border: '1px solid rgba(129,140,248,0.3)',
-          boxShadow: '0 4px 15px rgba(99,102,241,0.2), inset 0 2px 4px rgba(255,255,255,0.1)',
-          color: '#a5b4fc',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}
-      >
-        <FiFile size={18} style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }} />
-      </motion.div>
-    </div>
-
-    {/* Separator */}
-    <div style={{
-      height: 1,
-      background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent)',
-      margin: '4px 16px',
-    }} />
-
-    {/* View + Download row */}
-    <div style={{ display: 'flex', gap: 10, padding: '12px 16px 16px', position: 'relative' }}>
-      {/* View */}
-      <button
-        onClick={onView}
-        style={{
-          flex: 1,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          padding: '10px 0',
-          borderRadius: 10,
-          background: 'linear-gradient(135deg, rgba(79,70,229,0.25) 0%, rgba(124,58,237,0.2) 100%)',
-          backdropFilter: 'blur(12px)',
-          WebkitBackdropFilter: 'blur(12px)',
-          border: '1px solid rgba(129,140,248,0.3)',
-          boxShadow: '0 4px 15px rgba(79,70,229,0.2), inset 0 1px 1px rgba(255,255,255,0.1)',
-          color: '#ffffff',
-          fontFamily: 'Syne, sans-serif',
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          cursor: 'pointer',
-          transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.transform = 'translateY(-2px)';
-          e.currentTarget.style.boxShadow = '0 6px 20px rgba(79,70,229,0.4), inset 0 1px 1px rgba(255,255,255,0.2)';
-          e.currentTarget.style.background = 'linear-gradient(135deg, rgba(79,70,229,0.35) 0%, rgba(124,58,237,0.3) 100%)';
-          e.currentTarget.style.borderColor = 'rgba(129,140,248,0.5)';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.transform = 'none';
-          e.currentTarget.style.boxShadow = '0 4px 15px rgba(79,70,229,0.2), inset 0 1px 1px rgba(255,255,255,0.1)';
-          e.currentTarget.style.background = 'linear-gradient(135deg, rgba(79,70,229,0.25) 0%, rgba(124,58,237,0.2) 100%)';
-          e.currentTarget.style.borderColor = 'rgba(129,140,248,0.3)';
-        }}
-      >
-        <FiEye size={14} style={{ strokeWidth: 2.5 }} />
-        View
-      </button>
-
-      {/* Download */}
-      <a
-        href={aboutData.resumePath}
-        download="Resume.pdf"
-        title="Download PDF"
-        style={{
-          flex: 1,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-          padding: '10px 0',
-          borderRadius: 10,
-          background: 'rgba(255,255,255,0.05)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          color: '#e2e8f0',
-          fontFamily: 'Syne, sans-serif',
-          fontWeight: 700,
-          fontSize: '0.75rem',
-          textDecoration: 'none',
-          transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-        }}
-        onMouseEnter={e => {
-          e.currentTarget.style.background = 'rgba(255,255,255,0.1)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.2)';
-          e.currentTarget.style.transform = 'translateY(-2px)';
-        }}
-        onMouseLeave={e => {
-          e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-          e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)';
-          e.currentTarget.style.transform = 'none';
-        }}
-      >
-        <FiDownload size={14} style={{ strokeWidth: 2.5 }} />
-        Download
-      </a>
-    </div>
-  </motion.div>
-);
-
-/* ─────────────────────────────────────────
-   RESUME VIEWER  (image-1 style full modal)
+   RESUME VIEWER (Portaled Comic Neo-Brutalist modal)
 ───────────────────────────────────────── */
 const ResumeViewer = ({ isOpen, onClose }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [isHovered, setIsHovered] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setIsFullscreen(false);
     setZoomLevel(1);
     onClose();
-  };
+  }, [onClose]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        handleClose();
-      }
+      if (e.key === 'Escape') handleClose();
     };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, handleClose]);
 
-  return (
-  <AnimatePresence>
-    {isOpen && (
-      <>
-        {/* Backdrop - Opacity reduced to 0.45 to allow blur to show */}
-        <motion.div
-          key="rv-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.24 }}
-          onClick={handleClose}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 9998,
-            background: 'rgba(2,4,10,0.45)', // Changed from 0.88 for glass effect
-            backdropFilter: 'blur(12px)', // Adjusted blur strength
-            WebkitBackdropFilter: 'blur(12px)',
-          }}
-        />
+  if (typeof document === 'undefined') return null;
 
-        {/* Panel Wrapper */}
-        <motion.div
-          key="rv-panel-wrapper"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.2 } }}
-          onClick={handleClose}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 9999,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: '24px',
-          }}
+  return createPortal(
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          key="rv-root"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Resume viewer"
+          className="fixed inset-0 z-[9999]"
         >
-          <motion.div 
-            layoutId="resume-morph"
-            initial={{ opacity: 1 }}
+          <motion.div
+            key="rv-backdrop"
+            initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 1 }}
-            onClick={(e) => e.stopPropagation()}
-            style={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: isFullscreen ? '100%' : `${920 * zoomLevel}px`,
-            height: isFullscreen ? '100vh' : `min(${90 * Math.max(0.5, zoomLevel)}vh, ${880 * zoomLevel}px)`,
-            display: 'flex',
-            flexDirection: 'column',
-            background: 'linear-gradient(160deg, rgba(18, 22, 38, 0.65) 0%, rgba(10, 14, 28, 0.85) 100%)',
-            backdropFilter: 'blur(32px) saturate(140%)',
-            WebkitBackdropFilter: 'blur(32px) saturate(140%)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
-            borderTop: '1px solid rgba(255, 255, 255, 0.15)',
-            borderRadius: isFullscreen ? '0px' : '16px',
-            boxShadow:
-              'inset 0 1px 1px rgba(255, 255, 255, 0.15),' +
-              '0 24px 64px rgba(0, 0, 0, 0.8),' +
-              '0 0 30px rgba(99, 102, 241, 0.15)',
-            overflow: 'hidden',
-          }}>
-            {/* ── Header ── */}
-            <div style={{
-              position: 'relative',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '8px 18px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-              background: 'linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%)',
-              flexShrink: 0,
-            }}>
-              {/* Left: iOS Window Controls */}
-              <div 
-                style={{ position: 'absolute', left: 18, display: 'flex', gap: 8 }}
-                onMouseEnter={() => setIsHovered(true)}
-                onMouseLeave={() => setIsHovered(false)}
-              >
-                <div 
-                  onClick={handleClose}
-                  style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#ff5f56', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#660000' }} 
-                >
-                  {isHovered && <FiX size={8} />}
-                </div>
-                <div 
-                  onClick={() => {
-                    if (isFullscreen) {
-                      setIsFullscreen(false);
-                      setZoomLevel(1);
-                    } else {
-                      setZoomLevel(prev => Math.max(prev - 0.25, 0.5));
-                    }
-                  }}
-                  style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#ffbd2e', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#885500' }} 
-                >
-                  {isHovered && <FiMinus size={8} />}
-                </div>
-                <div 
-                  onClick={() => {
-                    if (zoomLevel < 1 && !isFullscreen) {
-                      setZoomLevel(prev => Math.min(prev + 0.25, 1));
-                    } else {
-                      setIsFullscreen(!isFullscreen);
-                      setZoomLevel(1);
-                    }
-                  }}
-                  style={{ width: 12, height: 12, borderRadius: '50%', backgroundColor: '#27c93f', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#004400' }} 
-                >
-                  {isHovered && <FiPlus size={8} />}
-                </div>
-              </div>
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={handleClose}
+            className="fixed inset-0 z-[9998] bg-[#111111]/75 backdrop-blur-[2px]"
+          />
 
-              {/* Middle: Title */}
-              <div className="flex items-center justify-center gap-3">
-                <FiFile size={22} color="#8b5cf6" style={{ strokeWidth: 2 }} />
-                <span className="font-display font-bold text-2xl text-white leading-tight tracking-tight">
-                  Resume
-                </span>
-              </div>
+          <motion.div
+            key="rv-panel-wrapper"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={handleClose}
+            className={`fixed inset-0 z-[9999] flex items-center justify-center ${
+              isFullscreen ? 'p-0' : 'p-3 sm:p-6'
+            }`}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 12 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              onClick={(e) => e.stopPropagation()}
+              className={`relative w-full flex flex-col bg-[#FFF8E7] overflow-hidden ${
+                isFullscreen
+                  ? 'rounded-none border-0 h-dvh w-screen max-w-none shadow-none'
+                  : 'rounded-[22px] border-[4px] border-[#111111] shadow-[10px_10px_0px_#111111]'
+              }`}
+              style={
+                isFullscreen
+                  ? undefined
+                  : {
+                      maxWidth: `min(96vw, ${Math.round(920 * zoomLevel)}px)`,
+                      height: `min(${Math.round(90 * Math.max(0.55, zoomLevel))}dvh, ${Math.round(880 * zoomLevel)}px)`,
+                    }
+              }
+            >
+              {/* Header Bar */}
+              <div className="relative flex items-center justify-between gap-3 px-4 sm:px-5 py-3 bg-[#FFD60A] border-b-[4px] border-[#111111] shrink-0">
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleClose}
+                    aria-label="Close resume"
+                    className="w-7 h-7 rounded-full bg-[#FF5D8F] border-[2.5px] border-[#111111] flex items-center justify-center text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                  >
+                    <FiX className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isFullscreen) {
+                        setIsFullscreen(false);
+                        setZoomLevel(1);
+                      } else {
+                        setZoomLevel((prev) => Math.max(prev - 0.25, 0.5));
+                      }
+                    }}
+                    aria-label="Zoom out"
+                    className="w-7 h-7 rounded-full bg-[#FFF8E7] border-[2.5px] border-[#111111] flex items-center justify-center text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                  >
+                    <FiMinus className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (zoomLevel < 1 && !isFullscreen) {
+                        setZoomLevel((prev) => Math.min(prev + 0.25, 1));
+                      } else {
+                        setIsFullscreen((prev) => !prev);
+                        setZoomLevel(1);
+                      }
+                    }}
+                    aria-label="Toggle fullscreen"
+                    className="w-7 h-7 rounded-full bg-[#4ADE80] border-[2.5px] border-[#111111] flex items-center justify-center text-[#111111] shadow-[2px_2px_0px_#111111] cursor-pointer active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                  >
+                    <FiPlus className="w-3.5 h-3.5 stroke-[3]" />
+                  </button>
+                </div>
 
-              {/* Right: download btn */}
-              <div style={{ position: 'absolute', right: 18, display: 'flex', alignItems: 'center' }}>
+                <div className="flex items-center gap-2 font-mono text-xs sm:text-sm font-black uppercase tracking-wider text-[#111111] min-w-0">
+                  <FiFile className="w-4 h-4 stroke-[2.5] shrink-0" />
+                  <span className="truncate">Resume.pdf</span>
+                </div>
+
                 <a
                   href={aboutData.resumePath}
                   download="Resume.pdf"
                   title="Download"
-                  style={{
-                    width: 34, height: 34, borderRadius: 8,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    backdropFilter: 'blur(12px)',
-                    WebkitBackdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(255, 255, 255, 0.15)',
-                    boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2)',
-                    color: '#e2e8f0',
-                    textDecoration: 'none',
-                    transition: 'all 0.2s ease',
-                  }}
-                  onMouseEnter={e => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.25)';
-                    e.currentTarget.style.boxShadow = '0 6px 20px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.3)';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={e => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                    e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.15)';
-                    e.currentTarget.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2)';
-                    e.currentTarget.style.transform = 'none';
-                  }}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#111111] text-[#FFD60A] border-[2.5px] border-[#111111] font-mono text-[10px] font-black uppercase tracking-wider no-underline hover:bg-[#FF5D8F] hover:text-[#111111] transition-colors"
                 >
-                  <FiDownload size={14} />
+                  <FiDownload className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span className="hidden sm:inline">Download</span>
                 </a>
               </div>
-            </div>
 
-            {/* ── PDF viewer — edge-to-edge ── */}
-            <div style={{ flex: 1, minHeight: 0, background: 'transparent', overflow: 'hidden' }}>
-              <iframe
-                src={`${aboutData.resumePath}#toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-                title="Lalith Aditya Resume"
-                style={{ width: 'calc(100% + 18px)', height: '100%', border: 'none', display: 'block' }}
-              />
-            </div>
+              <div className="flex-1 min-h-0 bg-white overflow-hidden">
+                <iframe
+                  src={`${aboutData.resumePath}#toolbar=0&navpanes=0&view=FitH`}
+                  title="Lalith Aditya Resume"
+                  className="w-full h-full border-0 block"
+                />
+              </div>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      </>
-    )}
-  </AnimatePresence>
+        </div>
+      )}
+    </AnimatePresence>,
+    document.body
   );
 };
 
 /* ─────────────────────────────────────────
-   ABOUT SECTION
+   INLINE BIO HIGHLIGHTS (reads from src/data/about.js)
 ───────────────────────────────────────── */
-const About = () => {
-  const [popupOpen, setPopupOpen] = useState(false);
+function renderHighlightedBio(text, highlights = []) {
+  if (!highlights.length) return text;
+  const escaped = highlights.map((h) => h.phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = text.split(pattern);
+
+  return parts.map((part, idx) => {
+    const match = highlights.find((h) => h.phrase.toLowerCase() === part.toLowerCase());
+    if (!match) return <span key={idx}>{part}</span>;
+    return (
+      <span
+        key={idx}
+        className="inline-block font-extrabold px-1.5 py-[1px] mx-0.5 rounded-[4px] border-[2px] border-[#111111] text-[#111111] shadow-[2px_2px_0px_#111111] leading-[1.35] align-baseline"
+        style={{ backgroundColor: match.bg }}
+      >
+        {part}
+      </span>
+    );
+  });
+}
+
+export default function About() {
   const [viewerOpen, setViewerOpen] = useState(false);
-  const closeTimer = useRef(null);
+  const [roleIdx, setRoleIdx] = useState(0);
+  const roles = aboutData.rotatingRoles ?? [];
+
+  useEffect(() => {
+    if (roles.length <= 1) return undefined;
+    const interval = setInterval(() => {
+      setRoleIdx((prev) => (prev + 1) % roles.length);
+    }, 3200);
+    return () => clearInterval(interval);
+  }, [roles.length]);
 
   const ABOUT_TEXT = aboutData.description;
-
-  const openPopup = () => {
-    clearTimeout(closeTimer.current);
-    setPopupOpen(true);
-  };
-  const scheduleClose = () => {
-    closeTimer.current = setTimeout(() => setPopupOpen(false), 160);
-  };
-  const handleView = () => {
-    setPopupOpen(false);
-    setViewerOpen(true);
-  };
+  const nameParts = (personalData.displayName || 'LALITH ADITYA').split(' ');
+  const activeRoleLines = roles[roleIdx] ?? [];
 
   return (
-    <LayoutGroup>
+    <>
       <ResumeViewer isOpen={viewerOpen} onClose={() => setViewerOpen(false)} />
 
-      <section
-        id="about"
-        className="relative flex min-h-screen w-full items-center justify-center overflow-hidden px-5 sm:px-8 md:px-10 py-20"
-        style={{ backgroundColor: '#020408' }}
-      >
-        {/* ── Corner decorative images ── */}
-        <FadeIn delay={0.1} x={-80} y={0} duration={0.9}
-          className="pointer-events-none absolute top-[4%] left-[1%] sm:left-[2%] md:left-[4%] w-[60px] sm:w-[160px] md:w-[210px]">
-          <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png"
-            alt="" className="w-full h-auto" loading="lazy" draggable={false} />
-        </FadeIn>
-        <FadeIn delay={0.25} x={-80} y={0} duration={0.9}
-          className="pointer-events-none absolute bottom-[8%] left-[3%] sm:left-[6%] md:left-[10%] w-[55px] sm:w-[140px] md:w-[180px]">
-          <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png"
-            alt="" className="w-full h-auto" loading="lazy" draggable={false} />
-        </FadeIn>
-        <FadeIn delay={0.15} x={80} y={0} duration={0.9}
-          className="pointer-events-none absolute top-[4%] right-[1%] sm:right-[2%] md:right-[4%] w-[60px] sm:w-[160px] md:w-[210px]">
-          <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png"
-            alt="" className="w-full h-auto" loading="lazy" draggable={false} />
-        </FadeIn>
-        <FadeIn delay={0.3} x={80} y={0} duration={0.9}
-          className="pointer-events-none absolute bottom-[8%] right-[3%] sm:right-[6%] md:right-[10%] w-[65px] sm:w-[170px] md:w-[220px]">
-          <img src="https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png"
-            alt="" className="w-full h-auto" loading="lazy" draggable={false} />
-        </FadeIn>
-
-        {/* ── Center content ── */}
-        <div className="relative z-10 flex flex-col items-center gap-10 sm:gap-14 md:gap-16 text-center max-w-5xl mx-auto">
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 120,
-              scale: 0.85,
-              filter: 'blur(10px)',
-            }}
-            whileInView={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              filter: 'blur(0px)',
-            }}
-            viewport={{
-              once: false,
-              amount: 0.4,
-            }}
-            transition={{
-              duration: 1.4,
-              ease: [0.22, 1, 0.36, 1],
-            }}
-          >
-            <h2
-              className="font-display font-black tracking-tighter leading-[0.88] uppercase"
-              style={{ fontSize: 'clamp(3.5rem, 9vw, 9rem)', color: '#e8f0ff' }}
+      <section id="about" className="relative w-full border-b-[4px] border-[#111111]">
+        <div className="relative w-full min-h-[92vh] flex items-center justify-center overflow-hidden comic-halftone px-5 sm:px-8 md:px-10 py-24 sm:py-28">
+          {/* Main Content */}
+          <div className="relative z-10 flex flex-col items-center gap-12 sm:gap-14 w-full max-w-7xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+              className="flex flex-col items-center text-center"
             >
-              ABOUT <span className="text-gradient">ME.</span>
-            </h2>
-          </motion.div>
+              <div className="relative flex flex-col items-center">
+                <h2
+                  className="comic-stroke-title uppercase"
+                  style={{ fontSize: 'clamp(3.6rem, 9vw, 8.2rem)' }}
+                >
+                  ABOUT <span style={{ color: '#38BDF8' }}>ME.</span>
+                </h2>
+                <span className="relative -mt-3 sm:-mt-5 -rotate-2 inline-block px-5 sm:px-7 py-1.5 sm:py-2 rounded-2xl bg-[#FFD60A] border-[3.5px] border-[#111111] shadow-[5px_5px_0px_#111111] font-mono font-black text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.2em] text-[#111111]">
+                  {aboutData.subheading}
+                </span>
+              </div>
+            </motion.div>
 
-          <div className="flex flex-col items-center gap-14 sm:gap-16 md:gap-20 w-full">
-            <div className="flex flex-col items-center gap-8">
-              <AnimatedText
-                text={ABOUT_TEXT}
-                className="font-medium leading-relaxed text-[#D7E2EA] max-w-[880px]"
-                style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
-              />
-
-              <FadeIn delay={0.15}>
-                <div className="flex items-center justify-center">
-                  {/* ── Resume button + popup ── */}
-                  <div
-                    style={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', minWidth: 160, height: 48 }}
-                    onMouseEnter={openPopup}
-                    onMouseLeave={scheduleClose}
+            <div className="grid grid-cols-1 lg:grid-cols-[290px_minmax(0,1fr)_240px] items-center gap-8 xl:gap-12 w-full">
+              {/* LEFT COLUMN: Identity block (all contents preserved) */}
+              <FadeIn delay={0.08} x={-24} y={0} className="w-full max-w-[290px]">
+                <div className="bg-[#FFF8E7] border-[3.5px] border-[#111111] rounded-[20px] p-5 sm:p-6 shadow-[6px_6px_0px_#111111] text-left">
+                  <p
+                    className="inline-block text-2xl sm:text-[1.95rem] leading-none mb-1.5 tracking-[0.06em] uppercase text-[#111111]"
+                    style={{
+                      fontFamily: "'Bangers', 'Anton', Impact, sans-serif",
+                    }}
                   >
+                    Hello, I&apos;m
+                  </p>
+
+                  <h3
+                    className="uppercase text-[#111111]"
+                    style={{
+                      fontFamily: "'Anton', Impact, sans-serif",
+                      fontSize: 'clamp(2.6rem, 4.4vw, 3.9rem)',
+                      lineHeight: 0.94,
+                      letterSpacing: '0.01em',
+                    }}
+                  >
+                    {nameParts.map((word, idx) => (
+                      <span key={idx} className="block">
+                        {word}
+                      </span>
+                    ))}
+                  </h3>
+
+                  {/* 3-line Rotating Role Badges */}
+                  <div className="mt-4 mb-4 min-h-[5.4rem] flex items-start">
                     <AnimatePresence mode="wait">
-                      {popupOpen ? (
-                        <ResumePopup key="resume-popup" onView={handleView} layoutId="resume-morph" />
-                      ) : viewerOpen ? null : (
-                        <motion.button
-                          key="resume-btn"
-                          layoutId="resume-morph"
-                          onClick={() => setPopupOpen(v => !v)}
-                          whileTap={{ scale: 0.95 }}
-                          style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 10,
-                            padding: '0 28px',
-                            height: 48,
-                            borderRadius: 999,
-                            background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.12) 100%)',
-                            border: '1px solid rgba(99, 102, 241, 0.35)',
-                            boxShadow: '0 0 20px rgba(99, 102, 241, 0.15), 0 4px 12px rgba(0, 0, 0, 0.3)',
-                            backdropFilter: 'blur(20px)',
-                            WebkitBackdropFilter: 'blur(20px)',
-                            color: '#cbd5e1',
-                            cursor: 'pointer',
-                            transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-                            zIndex: 10,
-                          }}
-                          onMouseEnter={e => {
-                            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.28) 0%, rgba(168, 85, 247, 0.22) 100%)';
-                            e.currentTarget.style.border = '1px solid rgba(129, 140, 248, 0.7)';
-                            e.currentTarget.style.boxShadow = '0 0 30px rgba(99, 102, 241, 0.45), 0 10px 24px rgba(99, 102, 241, 0.2)';
-                            e.currentTarget.style.color = '#ffffff';
-                          }}
-                          onMouseLeave={e => {
-                            e.currentTarget.style.background = 'linear-gradient(135deg, rgba(99, 102, 241, 0.18) 0%, rgba(168, 85, 247, 0.12) 100%)';
-                            e.currentTarget.style.border = '1px solid rgba(99, 102, 241, 0.35)';
-                            e.currentTarget.style.boxShadow = '0 0 20px rgba(99, 102, 241, 0.15), 0 4px 12px rgba(0, 0, 0, 0.3)';
-                            e.currentTarget.style.color = '#cbd5e1';
-                          }}
-                        >
-                          <motion.div layoutId="resume-icon-morph" style={{ display: 'flex' }}>
-                            <FiFile size={15} style={{ color: '#a5b4fc' }} />
-                          </motion.div>
-                          <motion.span
-                            layoutId="resume-text-morph"
-                            style={{
-                              fontFamily: 'Syne, sans-serif',
-                              fontWeight: 700,
-                              fontSize: '0.82rem',
-                              letterSpacing: '0.08em',
-                              textTransform: 'uppercase',
-                            }}
+                      <motion.div
+                        key={roleIdx}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.35 }}
+                        className="flex flex-col items-start gap-1.5"
+                      >
+                        {activeRoleLines.map((line) => (
+                          <span
+                            key={line.text}
+                            className="inline-block px-2.5 py-0.5 rounded-md border-[2.5px] border-[#111111] font-mono font-black text-[11px] uppercase tracking-[0.12em] text-[#111111] shadow-[2px_2px_0px_#111111]"
+                            style={{ backgroundColor: line.bg }}
                           >
-                            Resume
-                          </motion.span>
-                        </motion.button>
-                      )}
+                            {line.text}
+                          </span>
+                        ))}
+                      </motion.div>
                     </AnimatePresence>
                   </div>
+
+                  <p className="font-body font-medium text-xs leading-[1.85] text-[#111111] pt-3 border-t-[2.5px] border-dashed border-[#111111]/40">
+                    {(aboutData.cardSummary ?? []).map((seg, i) =>
+                      seg.highlight ? (
+                        <span
+                          key={i}
+                          className="inline-block font-bold px-1 py-0 rounded-[3px] border-[1.5px] border-[#111111] leading-[1.35]"
+                          style={{ backgroundColor: seg.highlight }}
+                        >
+                          {seg.text}
+                        </span>
+                      ) : (
+                        <span key={i}>{seg.text}</span>
+                      )
+                    )}
+                  </p>
+                </div>
+              </FadeIn>
+
+              {/* CENTER COLUMN: About description inside crisp comic caption panel */}
+              <div className="max-w-[660px] mx-auto w-full">
+                <div className="bg-[#FFF8E7] border-[4px] border-[#111111] rounded-[22px] p-6 sm:p-8 shadow-[8px_8px_0px_#111111] relative">
+                  <span className="inline-block absolute -top-3.5 left-6 px-3 py-0.5 rounded-full bg-[#38BDF8] border-[2.5px] border-[#111111] font-mono text-[10px] font-black uppercase tracking-widest text-[#111111] shadow-[2px_2px_0px_#111111]">
+                    About
+                  </span>
+                  <p
+                    className="font-body font-semibold leading-[1.95] text-[#111111] text-center"
+                    style={{ fontSize: 'clamp(1rem, 1.5vw, 1.2rem)' }}
+                  >
+                    {renderHighlightedBio(ABOUT_TEXT, aboutData.bioHighlights)}
+                  </p>
+                </div>
+              </div>
+
+              {/* RIGHT COLUMN: Click-only Resume button & all socials */}
+              <FadeIn delay={0.12} x={24} y={0} className="w-full lg:w-auto flex flex-col items-start lg:items-end gap-5">
+                <motion.button
+                  type="button"
+                  onClick={() => setViewerOpen(true)}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ x: 3, y: 3 }}
+                  className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full border-[3.5px] border-[#111111] bg-[#38BDF8] text-[#111111] shadow-[5px_5px_0px_#111111] font-mono text-xs sm:text-sm font-black uppercase tracking-[0.14em] transition-all duration-120 hover:bg-[#FFF8E7] cursor-pointer"
+                >
+                  <FiFile className="w-4 h-4 stroke-[2.5]" />
+                  <span>Resume</span>
+                </motion.button>
+
+                <div className="w-full lg:w-auto flex flex-row flex-wrap lg:flex-col items-center lg:items-end gap-2.5 pt-3 border-t-[3px] border-[#111111]/25">
+                  {[
+                    { label: 'GitHub', href: personalData.github, icon: FaGithub, external: true, bg: '#FFF8E7' },
+                    { label: 'LinkedIn', href: personalData.linkedin, icon: FaLinkedinIn, external: true, bg: '#38BDF8' },
+                    { label: 'Email', href: `mailto:${personalData.email}`, icon: FiMail, external: false, bg: '#FF5D8F' },
+                    { label: 'Medium', href: personalData.medium, icon: FaMediumM, external: true, bg: '#4ADE80' },
+                    { label: 'X (Twitter)', href: personalData.twitter, icon: FaXTwitter, external: true, bg: '#FFD60A' },
+                    { label: 'Instagram', href: personalData.instagram, icon: FaInstagram, external: true, bg: '#A78BFA' },
+                  ]
+                    .filter((item) => Boolean(item.href))
+                    .map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Magnetic key={item.label} strength={0.18}>
+                          <a
+                            href={item.href}
+                            target={item.external ? '_blank' : undefined}
+                            rel={item.external ? 'noreferrer' : undefined}
+                            className="group inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#FFF8E7] border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] font-mono text-[11px] font-black uppercase tracking-[0.1em] text-[#111111] no-underline transition-all duration-120 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#111111] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
+                          >
+                            <span>{item.label}</span>
+                            <span
+                              className="w-6 h-6 rounded-full border-2 border-[#111111] flex items-center justify-center"
+                              style={{ backgroundColor: item.bg }}
+                            >
+                              <Icon className="w-3 h-3 text-[#111111]" />
+                            </span>
+                          </a>
+                        </Magnetic>
+                      );
+                    })}
                 </div>
               </FadeIn>
             </div>
           </div>
         </div>
       </section>
-    </LayoutGroup>
+    </>
   );
-};
-
-export default About;
+}
