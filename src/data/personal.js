@@ -34,6 +34,10 @@ export const personalData = {
     last: "Aditya",
   },
   role: "Full Stack Developer",
+  heroRoles: [
+    "Aspiring Software Engineer",
+    "Passionate Full Stack Developer",
+  ],
   location: "Vijayawada, India",
   country: "India",
   email: "lalithadityasinguparapu@gmail.com",
@@ -42,6 +46,8 @@ export const personalData = {
   github: "https://github.com/lalithadityas",
   linkedin: "https://linkedin.com/in/lalith-aditya-singuparapu",
   instagram: "https://www.instagram.com/justlalith26/?__pwa=1",
+  medium: "https://medium.com/@lalithadityas",
+  twitter: "https://x.com/LalithAditya26",
 
   codingProfiles: {
     hackerrank: "https://hackerrank.com/lalithadityas",
